@@ -2,6 +2,11 @@
 
 ![Lex Fridman Podcast Atlas](assets/banner.png)
 
+[![CI](https://github.com/Amircode2050/lex-fridman-podcast-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Amircode2050/lex-fridman-podcast-atlas/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Runs locally](https://img.shields.io/badge/runs-100%25%20locally-blueviolet)
+
 </div>
 
 **A private, offline search engine and knowledge graph for ~500 episodes of the Lex Fridman Podcast.**
@@ -38,9 +43,9 @@ Type a question the way you'd say it out loud. You get back the passages that
 actually answer it, each with the guest, the episode number, a relevance score,
 and a timestamp link that opens the video at that moment.
 
-> *"What do guests disagree about on AGI timelines?"* → Max Tegmark, John
-> Carmack, Eliezer Yudkowsky and Sam Altman, each at the minute they made the
-> argument.
+> *"Where do AI researchers disagree about AGI timelines?"* → Sundar Pichai,
+> Max Tegmark, Yann LeCun, Jensen Huang and Roman Yampolskiy, each at the
+> minute they made the argument.
 
 Search is **semantic**, not keyword. Ask *"is the mind a computer"* and you'll
 surface a conversation about computability and consciousness that never uses
@@ -88,29 +93,93 @@ questions never leave the machine, and there's nothing to sign up for.
 **It's fast after the first second.** Searching 50,000+ passages is a single
 matrix multiply, results are effectively instant once the model is warm.
 
-## Install
+## Quick start
+
+Two ways in. **Option A** is a double-click Windows app for exploring the
+topics and the library. **Option B** installs from source and unlocks
+everything, including Ask.
+
+| | Graph & Browse | Ask (search passages) | Needs Python |
+|---|---|---|---|
+| **A · Windows app** | ✅ immediately | — | No |
+| **B · From source** | ✅ immediately | ✅ after building your corpus | Yes |
+
+### Option A — Windows app
+
+1. Open the [**Releases**](https://github.com/Amircode2050/lex-fridman-podcast-atlas/releases)
+   page and download **`Lex Fridman Podcast Atlas.exe`**.
+2. *(Optional)* confirm the download is genuine — in PowerShell:
+   ```powershell
+   Get-FileHash ".\Lex Fridman Podcast Atlas.exe" -Algorithm SHA256
+   ```
+   and compare it with the SHA-256 printed in the release notes.
+3. Double-click it. The app is not code-signed, so Windows SmartScreen will warn
+   you: choose **More info → Run anyway**.
+4. Your browser opens at **http://localhost:8765**. Close the console window to
+   stop it.
+
+The app ships with the knowledge graph of 491 episodes, so **Graph** and
+**Browse** work straight away. **Ask** needs a local search index, and adding
+episodes needs the corpus tools — both come with Option B.
+
+### Option B — From source (full features, Windows / macOS / Linux)
+
+**1. Install the prerequisites** — [Python 3.12+](https://www.python.org/downloads/)
+(on Windows, tick *"Add python.exe to PATH"* in the installer) and
+[Git](https://git-scm.com/downloads).
+
+**2. Get the code**
 
 ```bash
 git clone https://github.com/Amircode2050/lex-fridman-podcast-atlas.git
 cd lex-fridman-podcast-atlas
+```
+
+**3. Create an isolated environment** (keeps these packages out of the rest of your system)
+
+```bash
+# Windows (Command Prompt)
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**4. Install** (a few minutes; under 1 GB)
+
+```bash
 pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
+
+**5. Start it**
+
+```bash
 python lex_atlas.py
 ```
 
-The Graph and Browse tabs work immediately, the knowledge graph ships with the
-repository.
+Open **http://localhost:8765**. Graph and Browse work immediately. Press
+`Ctrl+C` in the terminal to stop.
 
-**To enable Ask**, build your own corpus (once, mostly unattended):
+**6. Unlock Ask — build your corpus** (once; roughly an hour, mostly unattended,
+and resumable if interrupted)
 
 ```bash
-python -m spacy download en_core_web_sm   # once: language model for entity extraction
-python scrape_lex.py      # fetch transcripts from the public source
+python scrape_lex.py      # fetch the transcripts from the public source
 python ask_lex.py build   # build the local search index
 python build_graph.py     # rebuild the graph over your corpus
 ```
 
+Restart `python lex_atlas.py` and the Ask tab is live.
+
+**7. Stay current** — when new episodes come out, run the same three commands
+again (only the new episodes are processed), or press **Update** on the Library
+tab.
+
 > **Windows:** if `pip install` fails with a "No such file or directory" error
-> inside `site-packages`, the install path is longer than Windows' 260-character
+> inside `site-packages`, the folder path is longer than Windows' 260-character
 > limit. Clone to a short path (e.g. `C:\src\`) or enable long paths.
 
 **No transcripts are distributed with this repository.** They belong to their
@@ -168,6 +237,11 @@ organisations mentioned throughout become nodes; edges connect an episode to
 the topics it covers, to guests who appear in it, and to episodes it resembles.
 The result is a map you can traverse rather than a list you scroll.
 
+**Two engines, one app.** The **Ask** tab searches the 52,409 passages directly
+by meaning. The **knowledge graph** powers the **Graph** and **Browse** tabs —
+topics, their member episodes, guests and entities — and gives every episode its
+topic labels.
+
 **Everything is incremental.** Add an episode and only that episode is
 processed, its passages embedded, its position in the graph computed. The
 corpus grows without ever being rebuilt from scratch.
@@ -182,10 +256,31 @@ corpus grows without ever being rebuilt from scratch.
 - **`enrich_frontmatter.py`**, writes each episode's topics and tags back into
   its own YAML frontmatter, so your notes stay useful outside this tool.
 
+## Security
+
+Built to be safe to run on your own machine:
+
+- **Localhost only.** The server binds to `127.0.0.1`, and every request's
+  `Host` and `Origin` are checked — other web pages you have open cannot reach
+  it (no cross-site requests, no DNS rebinding).
+- **Nothing leaves your machine** when you search. The only network traffic is
+  the corpus builder fetching public transcript pages.
+- **Security-scanned.** v1.0.0 was scanned with
+  [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (static
+  analysis): **no high or critical findings.** The one medium finding — the
+  Windows build script runs PyInstaller with a fixed argument list — was
+  reviewed and accepted.
+- **Guarded on every change.** CI runs the regression tests and fails the
+  build if any transcript or search-index file is ever committed. Dependencies
+  and CI actions are pinned.
+
+Found a problem? See [SECURITY.md](SECURITY.md) to report it privately.
+
 ## Requirements
 
-Python 3.9+. Less than 1 GB of disk for a full corpus and index. Dependencies are
-local and free, no PyTorch required.
+Python 3.12+. Under 1 GB of disk for the dependencies, and about another 1 GB
+for a full corpus and index. Everything is local and free —
+no PyTorch, no GPU.
 
 ## Limitations
 
