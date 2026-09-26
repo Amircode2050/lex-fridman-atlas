@@ -1,0 +1,106 @@
+filters:
+  and:
+    - file.hasTag("lex-fridman")
+    - file.ext == "md"
+properties:
+  episode:
+    displayName: "#"
+  guest:
+    displayName: Guest
+  title:
+    displayName: Topic
+  topics:
+    displayName: Main Topics
+  series:
+    displayName: Series
+  date:
+    displayName: Date
+  tags:
+    displayName: Tags
+  source:
+    displayName: Source
+  youtube:
+    displayName: Link
+views:
+  - type: table
+    name: All Episodes
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - episode
+      - guest
+      - title
+      - topics
+      - series
+      - date
+      - source
+      - youtube
+    summaries:
+      episode: Filled
+  - type: table
+    name: By series
+    groupBy:
+      property: series
+      direction: ASC
+    sort:
+      - property: date
+        direction: ASC
+    order:
+      - episode
+      - guest
+      - title
+      - topics
+      - date
+      - youtube
+  - type: table
+    name: MIT era (unnumbered)
+    filters: series == "MIT AI Podcast"
+    sort:
+      - property: date
+        direction: ASC
+    order:
+      - episode
+      - guest
+      - title
+      - topics
+      - date
+      - youtube
+  - type: table
+    name: Official transcripts only
+    filters:
+      and:
+        - source == "official"
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - episode
+      - guest
+      - title
+      - topics
+      - date
+  - type: table
+    name: Tags
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - episode
+      - guest
+      - title
+      - tags
+      - series
+  - type: cards
+    name: Cards
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - episode
+      - guest
+      - title
+      - topics
+      - date
+      - source
+    cardSize: 250

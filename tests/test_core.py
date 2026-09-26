@@ -1,0 +1,73 @@
+"""
+Regression tests for the logic most likely to break silently.
+
+    python tests/test_core.py          (or: python -m pytest tests)
+
+No fixtures, no network, no corpus: runs against the shipped data only.
+"""
+import json, os, re, sys, tempfile, types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+os.environ["LEX_CORPUS"] = tempfile.mkdtemp()  # an empty corpus: only shipped files count
+
+import numpy as np
+import build_graph, enrich_frontmatter, lex_atlas, scrape_lex
+
+
+def test_title_parser_handles_both_page_shapes():
+    m = scrape_lex._meta_from_title
+    assert m("Transcript for Gary Gallagher: American Civil War | Lex Fridman Podcast #499 - Lex Fridman") \
+        == (499, "Gary Gallagher", "American Civil War")
+    # No "GUEST:" prefix (episode #502): the title must not land in the guest field.
+    assert m("Transcript for Psychiatry, ECT | Lex Fridman Podcast #502 - Lex Fridman") \
+        == (502, "", "Psychiatry, ECT")
+
+
+def test_frontmatter_keeps_obsidian_block_lists():
+    kv = dict(enrich_frontmatter.parse_lines(
+        "episode: 194\ntags:\n  - podcast\n  - my-tag\naliases:\n  - \"Weinstein, B.\"\nseries: x"))
+    assert kv["tags"] == ["podcast", "my-tag"]          # user tags survive
+    assert kv["aliases"] == ["Weinstein, B."]            # unmanaged lists survive, commas intact
+    assert enrich_frontmatter.parse_tags("[a, b]") == ["a", "b"]
+
+
+def test_topic_names_follow_the_centres_not_the_corpus_size():
+    C = np.load(os.path.join(ROOT, "topic_centers.npy"))
+    cid = build_graph.centers_id(C)
+    grown = build_graph.load_topic_names(40, 9999, 999999, cid=cid)
+    assert len(grown) == 40, "names must survive corpus growth while the centres are fixed"
+    reclustered = build_graph.load_topic_names(40, 9999, 999999, cid=build_graph.centers_id(C + 1e-3))
+    assert reclustered == {}, "names must be dropped when the centres change"
+
+
+def test_shipped_graph_is_clean_and_consistent():
+    g = json.load(open(os.path.join(ROOT, "data", "graph.json"), encoding="utf-8"))
+    topics = json.load(open(os.path.join(ROOT, "topics.json"), encoding="utf-8"))
+    blob = json.dumps(g)
+    assert not re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", blob), "no email addresses"
+    assert all(g["topics"][c]["label"] == topics[c] for c in g["topics"])
+    shown = {k for t in g["topics"].values() for k in t["keywords"]}
+    assert not any(w in build_graph.NEVER_DISPLAY for k in shown for w in re.findall(r"[a-z]+", k.lower()))
+
+
+def test_links_are_http_only():
+    assert lex_atlas.yt_link("https://youtube.com/watch?v=abc123", "00:01:05") \
+        == "https://youtube.com/watch?v=abc123&t=65s"
+    assert lex_atlas.yt_link("javascript:alert(1)", "00:00:00") == ""
+
+
+def test_server_rejects_foreign_hosts_and_origins():
+    ok = lambda headers: lex_atlas.Handler._local(types.SimpleNamespace(headers=headers))
+    assert ok({"Host": f"localhost:{lex_atlas.PORT}"})
+    assert not ok({"Host": "evil.com"})                                    # DNS rebinding
+    assert not ok({"Host": f"localhost:{lex_atlas.PORT}", "Origin": "https://evil.com"})  # CSRF
+
+
+if __name__ == "__main__":
+    tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+    for t in tests:
+        t()
+        print("ok  ", t.__name__)
+    print(f"{len(tests)} passed")

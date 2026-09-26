@@ -1,0 +1,23 @@
+# Direct dependencies pinned to the versions this release was tested with
+# (fresh install + full pipeline + Ask/Graph end-to-end, 2026-09-27).
+# Bump deliberately, then re-run tests/test_core.py.
+
+# Interface + search (needed to run the app)
+fastembed==0.8.1               # local ONNX embeddings, no PyTorch
+numpy==2.5.3
+
+# Graph building
+scikit-learn==1.9.1            # topic clustering + c-TF-IDF
+networkx==3.7
+spacy==3.8.16                  # entity extraction
+# after install, once:  python -m spacy download en_core_web_sm
+
+# Corpus building (scrape_lex.py)
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.1.3
+youtube-transcript-api==1.2.4  # 1.x API (YouTubeTranscriptApi().fetch); 0.x will not work
+
+# Optional fallback if fastembed is unavailable on your platform.
+# Pulls PyTorch (~2 GB) - only install if you need it.
+# sentence-transformers>=2.2

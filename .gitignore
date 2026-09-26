@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# The corpus never enters version control.
+#
+# Transcripts belong to their creator, and index_meta.json stores their
+# verbatim text - so it is copyrighted content too, not merely derived data.
+# data/graph.json IS committed: it holds only labels, titles, guest names and
+# computed keywords, with no transcript prose.
+# ---------------------------------------------------------------------------
+*.md
+!README.md
+!SECURITY.md
+!CHANGELOG.md
+!docs/*.md
+
+index.npy
+index_meta.json
+.ep_topics.json
+.ner_cache.json
+.scraped.json
+errors.json
+_graph/
+agent.log
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+*.spec
+
+# Models / caches downloaded at runtime
+.cache/
+fastembed_cache/
+*.onnx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# The built binary exceeds GitHub's 100 MB file limit.
+# Distribute it via GitHub Releases, not in the repository.
+releases/
+dist/
