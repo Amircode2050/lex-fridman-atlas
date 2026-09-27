@@ -14,7 +14,6 @@ First public release.
   Browse (filterable library) and Library (fold in new episodes).
 - **Knowledge graph** built entirely from local embeddings and episode metadata:
   episodes, guests, topics and ~1,000 recurring people and organisations.
-  No language model reads the transcripts.
 - **Fixed topic centres** (`topic_centers.npy`). Topic names stay correct as the
   corpus grows and when you build your own corpus; `--recluster` fits new ones.
 - **Corpus builder** (`scrape_lex.py`): official transcripts first, YouTube

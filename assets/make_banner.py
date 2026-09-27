@@ -211,7 +211,7 @@ def build(W, H, out, tall):
 
     # tagline
     ty = ry + int(f_tag.size * 0.95)
-    d.text((L, ty), "Ask 500 conversations anything.", font=f_tag, fill=(198, 207, 222))
+    d.text((L, ty), "Ask the Lex Fridman Podcast anything.", font=f_tag, fill=(198, 207, 222))
     ty += int(f_tag.size * 1.40)
     d.text((L, ty), "Runs entirely on your machine.", font=f_tag, fill=MUTED)
 

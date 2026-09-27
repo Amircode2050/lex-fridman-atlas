@@ -9,7 +9,7 @@
 
 </div>
 
-**A private, offline search engine and knowledge graph for ~500 episodes of the Lex Fridman Podcast.**
+**Ask the Lex Fridman Podcast anything — a private, offline search engine and knowledge graph that runs on your own machine.**
 
 
 Roughly 13 million words of conversation, turned into something you can
@@ -47,10 +47,9 @@ and a timestamp link that opens the video at that moment.
 > Max Tegmark, Yann LeCun, Jensen Huang and Roman Yampolskiy, each at the
 > minute they made the argument.
 
-Search is **semantic**, not keyword. Ask *"is the mind a computer"* and you'll
-surface a conversation about computability and consciousness that never uses
-your phrasing. This is the difference between searching a corpus and grepping
-it.
+It understands what you **mean**, not just the words you type. Ask *"is the
+mind a computer"* and you'll surface a conversation about computability and
+consciousness that never uses your phrasing.
 
 ### Graph
 
@@ -71,15 +70,14 @@ what you're looking for.
 
 ### Library
 
-Drop new `.md` transcripts into your corpus folder and press one button. New
-episodes are embedded and folded into the graph; everything already there is
-skipped. The corpus is designed to grow. Note that you need to scrape the 
-episodes transcripts, following instructions on building your corpus below.
+When new episodes come out, fetch them with `python scrape_lex.py`, then press
+**Update index & graph**: only the new episodes are processed and folded into
+the graph. (This needs the from-source install — see Quick start, steps 6–7.)
 
 ## What makes it useful
 
 **It answers across episodes, not within one.** A single guest is one data
-point. The value of 500 conversations is triangulation, seeing that four
+point. The value of hundreds of conversations is triangulation, seeing that four
 researchers define consciousness four incompatible ways, and reading all four
 in one place.
 
@@ -87,11 +85,11 @@ in one place.
 prose. Every line came out of someone's mouth, and the timestamp lets you
 confirm it.
 
-**It's genuinely private.** The embedding model is a small file on disk. Your
-questions never leave the machine, and there's nothing to sign up for.
+**It's genuinely private.** Everything runs on your computer. Your questions
+never leave the machine, and there's nothing to sign up for.
 
-**It's fast after the first second.** Searching 50,000+ passages is a single
-matrix multiply, results are effectively instant once the model is warm.
+**It's fast.** After a one-second warm-up, answers from across the whole
+archive come back effectively instantly.
 
 ## Quick start
 
@@ -118,7 +116,7 @@ everything, including Ask.
 4. Your browser opens at **http://localhost:8765**. Close the console window to
    stop it.
 
-The app ships with the knowledge graph of 491 episodes, so **Graph** and
+The app ships with a ready-made knowledge graph, so **Graph** and
 **Browse** work straight away. **Ask** needs a local search index, and adding
 episodes needs the corpus tools — both come with Option B.
 
@@ -175,8 +173,8 @@ python build_graph.py     # rebuild the graph over your corpus
 Restart `python lex_atlas.py` and the Ask tab is live.
 
 **7. Stay current** — when new episodes come out, run the same three commands
-again (only the new episodes are processed), or press **Update** on the Library
-tab.
+again — only the new episodes are processed. (Or run `python scrape_lex.py`,
+then press **Update index & graph** on the Library tab.)
 
 > **Windows:** if `pip install` fails with a "No such file or directory" error
 > inside `site-packages`, the folder path is longer than Windows' 260-character
@@ -196,55 +194,13 @@ included, and every script in the repo follows it:
 export LEX_CORPUS="/path/to/your/transcripts"     # Windows: set LEX_CORPUS=...
 ```
 
-### Topic names when you build your own graph
+### Discovering your own topics (optional)
 
-The 40 topics are defined by fixed cluster centres shipped in
-`topic_centers.npy`, and `topics.json` holds a curated name for each. Every
-passage is assigned to its nearest centre, so topic 25 is always *Deep Learning
-& LLM Architecture* — in your corpus as in this one, and as new episodes are
-added. The names just work.
-
-To discover your own topics instead:
-
-```bash
-python build_graph.py --recluster    # fit new centres from your corpus
-python build_graph.py --inspect      # each cluster, its keywords and top episodes
-```
-
-`topics.json` records a fingerprint of the centres its names were written for.
-After `--recluster` the fingerprint no longer matches, so the shipped names are
-set aside (never silently misapplied) and each topic is labelled by its own
-keywords until you write new names.
-
-## How it works
-
-**Passages, not documents.** Each episode is cut into short overlapping
-passages that keep their speaker and timestamp. A three-hour conversation
-becomes ~100 individually addressable moments.
-
-**Meaning as coordinates.** A small language model converts each passage into a
-vector, a point in a 384-dimensional space where position encodes meaning.
-Passages about black holes land near each other; passages about jiu-jitsu land
-somewhere else entirely. Your question becomes a point in that same space, and
-search is simply "what's nearest".
-
-**Topics as neighbourhoods.** Clustering that space reveals regions the corpus
-naturally forms, that's where the 40 topics come from. Each is labelled by the
-terms that distinguish it from every other region.
-
-**A graph over the whole thing.** Episodes, guests, topics and the people and
-organisations mentioned throughout become nodes; edges connect an episode to
-the topics it covers, to guests who appear in it, and to episodes it resembles.
-The result is a map you can traverse rather than a list you scroll.
-
-**Two engines, one app.** The **Ask** tab searches the 52,409 passages directly
-by meaning. The **knowledge graph** powers the **Graph** and **Browse** tabs —
-topics, their member episodes, guests and entities — and gives every episode its
-topic labels.
-
-**Everything is incremental.** Add an episode and only that episode is
-processed, its passages embedded, its position in the graph computed. The
-corpus grows without ever being rebuilt from scratch.
+The 40 topics and their names work out of the box, and stay correct as new
+episodes are added. To let the topics emerge from your own corpus instead, run
+`python build_graph.py --recluster`, then `python build_graph.py --inspect` to
+see each topic's keywords and top episodes, and write your own names into
+`topics.json`.
 
 ## Also included
 

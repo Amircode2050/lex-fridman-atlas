@@ -19,7 +19,6 @@ index_meta.json
 .scraped.json
 errors.json
 _graph/
-agent.log
 *.log
 
 # Python

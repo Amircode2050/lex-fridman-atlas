@@ -2,7 +2,7 @@
 """
 ask_lex.py - Semantic retrieval over the Lex Fridman transcript knowledge base.
 
-Builds a local, free embedding index (sentence-transformers, offline) over every
+Builds a local, free embedding index (fastembed, offline) over every
 episode .md, then answers a question by returning the most relevant passages with
 episode + timestamp citations. Output is the retrieved passages themselves, so
 nothing is ever paraphrased or invented. No API key, no cloud.

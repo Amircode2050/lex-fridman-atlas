@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_exe.py - package the agent as a standalone Windows executable.
+build_exe.py - package the app as a standalone Windows executable.
 
     python build_exe.py     ->  dist/Lex Fridman Podcast Atlas.exe
 

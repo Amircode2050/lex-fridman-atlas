@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-build_graph.py - local, zero-token knowledge graph over the Lex transcripts.
+build_graph.py - fully local knowledge graph over the Lex transcripts.
 
 Everything here is derived from data already on disk: the embeddings in
 index.npy (built once by ask_lex.py, offline and free) plus each episode's YAML
-frontmatter. Nothing is sent anywhere and no model reads the transcripts.
+frontmatter. Nothing is sent anywhere.
 
 Cluster labels are the one judgement call. topics.json holds a curated name per
 cluster index; any cluster without one falls back to a label built from its own
