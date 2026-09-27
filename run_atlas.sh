@@ -10,7 +10,7 @@ echo
 
 PY=$(command -v python3 || command -v python || true)
 if [ -z "$PY" ]; then
-  echo "  Python 3.9+ not found. Install it, then re-run this script."
+  echo "  Python 3.12+ not found. Install it, then re-run this script."
   exit 1
 fi
 
