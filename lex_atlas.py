@@ -16,13 +16,24 @@ stdlib http.server + one self-contained page. No CDN, no API key, no cloud:
 the embedding model runs locally and the index is already on disk.
 Design note: the index loads lazily on first query so startup stays instant.
 """
-import http.server, json, re, socketserver, threading, urllib.parse, webbrowser
+import http.server, json, re, socketserver, sys, threading, urllib.parse, webbrowser
 
 import numpy as np
 
 from corpus import find
 
 PORT = 8765
+
+# The Windows .exe is a viewer: it ships the graph but not the transcript
+# tools, so Ask and Update can never work there. Say so instead of pointing
+# at steps the user cannot take.
+VIEWER = getattr(sys, "frozen", False)
+FULL_URL = "https://github.com/Amircode2050/lex-fridman-podcast-atlas#option-b--from-source-full-features-windows--macos--linux"
+NO_ASK = ("Ask isn't part of the Windows app: it searches what was said in each "
+          "episode, which needs the transcripts on your computer. Graph and Browse "
+          "work here. For Ask, install the full version: " + FULL_URL) if VIEWER else (
+          "No search index yet. Build the corpus first (see the README), then press "
+          "Update index & graph on the Library tab.")
 
 # Only this machine's own page may talk to the server. See Handler._local().
 ALLOWED_HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}", f"[::1]:{PORT}"}
@@ -105,8 +116,7 @@ def ep_topic_map():
 
 def do_ask(q, k=8):
     if not has_index():
-        return {"error": "No search index yet. Build the corpus first (see the "
-                         "README), then press Update on the Library tab."}
+        return {"error": NO_ASK}
     from ask_lex import embed
     emb, meta = index()
     qv = embed([q], query=True)[0]
@@ -163,6 +173,8 @@ def do_topic(cid):
 
 def do_update():
     """Fold any new .md into the index and rebuild the graph."""
+    if VIEWER:
+        return "error: " + NO_ASK
     def run():
         try:
             _state["job"] = "embedding new episodes"
@@ -233,7 +245,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 guests=sorted({n["guest"] for n in episodes() if n.get("guest")}),
                 episodes=len(episodes()),
                 entities=sum(1 for n in g["nodes"] if n["type"] == "entity"),
-                searchable=has_index())))
+                searchable=has_index(), viewer=VIEWER, full_url=FULL_URL)))
         if u.path == "/api/browse":
             return self._send(json.dumps(
                 do_browse(one("topic"), one("guest"), one("q"))))
@@ -480,7 +492,7 @@ td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace;
 <script>
 const $=s=>document.querySelector(s),
  h=s=>(s==null?"":String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let META={};
+let META={},VIEWER_NOTE='';
 const I_EMPTY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const I_PLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8z"/></svg>';
 
@@ -506,15 +518,23 @@ function setMeta(m){
   document.querySelectorAll('.tp').forEach(e=>e.onclick=()=>topic(e.dataset.id,e));
   $('#bt').innerHTML='<option value="">All topics</option>'+
     (m.topics||[]).map(t=>`<option>${h(t.label)}</option>`).join('');
-  if(m.searchable===false){
+  const full='<a class="jump" href="'+h(m.full_url)+'" target="_blank" rel="noopener">install the full version</a>';
+  if(m.viewer){
+    const note=VIEWER_NOTE='<div class="card warn"><b>Ask is available in the full version.</b>'+
+     '<p class="mut" style="margin:6px 0 0;font-size:14px">This Windows app explores the topic map and the episode library. '+
+     'Ask searches what was said in every episode, which needs the transcripts on your computer. To get it, '+full+'.</p></div>';
+    $('#hits').innerHTML=note; $('#add').querySelector('.card').outerHTML=note;
+    document.querySelector('nav button[data-t="graph"]').click();
+  }else if(m.searchable===false){
     $('#hits').innerHTML='<div class="card warn"><b>No search index yet.</b>'+
      '<p class="mut" style="margin:6px 0 0;font-size:14px">Graph and Browse work now. '+
-     'To enable Ask, build the corpus (see the README) and press Update on the Library tab.</p></div>';
+     'To enable Ask, build the corpus (see the README) and press Update index &amp; graph on the Library tab.</p></div>';
   }
 }
 
 async function ask(){
   const q=$('#q').value.trim(); if(!q)return;
+  if(VIEWER_NOTE){$('#hits').innerHTML=VIEWER_NOTE;return}
   $('#go').disabled=true;
   $('#hits').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{

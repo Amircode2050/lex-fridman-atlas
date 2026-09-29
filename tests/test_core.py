@@ -65,6 +65,19 @@ def test_server_rejects_foreign_hosts_and_origins():
     assert not ok({"Host": f"localhost:{lex_atlas.PORT}", "Origin": "https://evil.com"})  # CSRF
 
 
+def test_windows_app_explains_missing_ask():
+    import importlib
+    assert "Library tab" in lex_atlas.NO_ASK and not lex_atlas.VIEWER
+    sys.frozen = True                     # what PyInstaller sets inside the .exe
+    try:
+        v = importlib.reload(lex_atlas)
+        assert v.VIEWER and "full version" in v.NO_ASK
+        assert v.do_update().startswith("error"), "the .exe must not try to rebuild"
+    finally:
+        del sys.frozen
+        importlib.reload(lex_atlas)
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:
