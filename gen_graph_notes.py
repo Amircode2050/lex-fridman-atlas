@@ -73,7 +73,7 @@ def main():
         for w, ep_id in rows:
             n = eps[ep_id]
             lines.append(f'- `{w*100:4.0f}%` **#{n.get("episode") or "—"}** '
-                         f'{n.get("guest","")} — {link(ep_id)}')
+                         f'{n.get("guest","")}: {link(ep_id)}')
         open(os.path.join(OUT, f"Topic - {safe(t['label'])}.md"), "w",
              encoding="utf-8").write("\n".join(lines) + "\n")
 
@@ -117,22 +117,22 @@ def main():
     # ---- index note
     lines = ["---", "type: lex-graph-index",
              'tags: ["lex-graph"]', "---", "",
-             "# Lex Fridman Podcast — Knowledge Graph", "",
+             "# Lex Fridman Podcast: Knowledge Graph", "",
              f'*{g["stats"].get("episodes",0)} episodes · '
              f'{g["stats"].get("chunks",0):,} passages · '
              f'{len(topics)} topics · {g["stats"].get("nodes",0)} nodes · '
              f'{g["stats"].get("edges",0)} edges*', "",
-             "Built locally from sentence-embeddings — no transcript was sent to a model.",
+             "Built locally on this computer; nothing was sent anywhere.",
              "Query it with `python lex_atlas.py`, or the database view in "
              "`LEX FRIDMAN PODCAST.base` (an Obsidian Base; see `docs/`).", "",
              "## Topics", ""]
     for cid, t in sorted(topics.items(), key=lambda x: -x[1]["chunks"]):
         n_eps = len(covers.get(f"topic:{cid}", []))
-        lines.append(f'- [[Topic - {safe(t["label"])}]] — {n_eps} episodes')
+        lines.append(f'- [[Topic - {safe(t["label"])}]]: {n_eps} episodes')
     lines += ["", "## Guests", ""]
     multi = sorted(((len(v), k) for k, v in by_guest.items()), reverse=True)
     lines.append(f"*{len(by_guest)} distinct guests. Repeat guests:*")
-    lines += [f"- [[Guest - {safe(k)}]] — {c} appearances"
+    lines += [f"- [[Guest - {safe(k)}]]: {c} appearances"
               for c, k in multi if c > 1]
     open(os.path.join(OUT, "Lex Graph Index.md"), "w",
          encoding="utf-8").write("\n".join(lines) + "\n")

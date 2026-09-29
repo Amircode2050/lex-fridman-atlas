@@ -40,6 +40,6 @@ Reports about any of these guarantees failing are especially welcome.
 
 - Running the server on a shared or public host (it is not designed for that).
 - Vulnerabilities in third-party dependencies, unless this project uses them in
-  an unsafe way — please report those upstream.
+  an unsafe way. Please report those upstream.
 - The unsigned Windows executable being flagged by SmartScreen or antivirus
   heuristics; that is expected for unsigned binaries.
