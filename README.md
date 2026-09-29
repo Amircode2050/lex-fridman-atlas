@@ -235,8 +235,7 @@ Found a problem? See [SECURITY.md](SECURITY.md) to report it privately.
 ## Requirements
 
 Python 3.12+. Under 1 GB of disk for the dependencies, and about another 1 GB
-for a full corpus and index. Everything is local and free —
-no PyTorch, no GPU.
+for a full corpus and index. Everything is local and free, no PyTorch, no GPU.
 
 ## Limitations
 
