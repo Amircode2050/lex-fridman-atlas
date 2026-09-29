@@ -9,7 +9,7 @@
 
 </div>
 
-**Ask the Lex Fridman Podcast anything — a private, offline search engine and knowledge graph that runs on your own machine.**
+**Ask the Lex Fridman Podcast anything, a private, offline search engine and knowledge graph that runs on your own machine.**
 
 
 Roughly 13 million words of conversation, turned into something you can
@@ -72,7 +72,7 @@ what you're looking for.
 
 When new episodes come out, fetch them with `python scrape_lex.py`, then press
 **Update index & graph**: only the new episodes are processed and folded into
-the graph. (This needs the from-source install — see Quick start, steps 6–7.)
+the graph. (This needs the from-source install, see Quick start, steps 6–7.)
 
 ## What makes it useful
 
@@ -99,14 +99,14 @@ everything, including Ask.
 
 | | Graph & Browse | Ask (search passages) | Needs Python |
 |---|---|---|---|
-| **A · Windows app** | ✅ immediately | — | No |
+| **A · Windows app** | ✅ immediately | No |
 | **B · From source** | ✅ immediately | ✅ after building your corpus | Yes |
 
-### Option A — Windows app
+### Option A: Windows app
 
 1. Open the [**Releases**](https://github.com/Amircode2050/lex-fridman-podcast-atlas/releases)
    page and download **`Lex Fridman Podcast Atlas.exe`**.
-2. *(Optional)* confirm the download is genuine — in PowerShell:
+2. *(Optional)* confirm the download is genuine in PowerShell:
    ```powershell
    Get-FileHash ".\Lex Fridman Podcast Atlas.exe" -Algorithm SHA256
    ```
@@ -118,11 +118,11 @@ everything, including Ask.
 
 The app ships with a ready-made knowledge graph, so **Graph** and
 **Browse** work straight away. **Ask** needs a local search index, and adding
-episodes needs the corpus tools — both come with Option B.
+episodes needs the corpus tools both come with Option B.
 
-### Option B — From source (full features, Windows / macOS / Linux)
+### Option B: From source (full features, Windows / macOS / Linux)
 
-**1. Install the prerequisites** — [Python 3.12+](https://www.python.org/downloads/)
+**1. Install the prerequisites** [Python 3.12+](https://www.python.org/downloads/)
 (on Windows, tick *"Add python.exe to PATH"* in the installer) and
 [Git](https://git-scm.com/downloads).
 
@@ -161,7 +161,7 @@ python lex_atlas.py
 Open **http://localhost:8765**. Graph and Browse work immediately. Press
 `Ctrl+C` in the terminal to stop.
 
-**6. Unlock Ask — build your corpus** (once; roughly an hour, mostly unattended,
+**6. Unlock Ask: build your corpus** (once; roughly an hour, mostly unattended,
 and resumable if interrupted)
 
 ```bash
@@ -172,8 +172,8 @@ python build_graph.py     # rebuild the graph over your corpus
 
 Restart `python lex_atlas.py` and the Ask tab is live.
 
-**7. Stay current** — when new episodes come out, run the same three commands
-again — only the new episodes are processed. (Or run `python scrape_lex.py`,
+**7. Stay current** when new episodes come out, run the same three commands
+again only the new episodes are processed. (Or run `python scrape_lex.py`,
 then press **Update index & graph** on the Library tab.)
 
 > **Windows:** if `pip install` fails with a "No such file or directory" error
@@ -186,7 +186,7 @@ where they stay.
 
 ### Keeping the corpus somewhere else
 
-By default everything — transcripts, index, graph — lives next to the scripts.
+By default everything transcripts, index, graph lives next to the scripts.
 Set `LEX_CORPUS` to put it anywhere, an Obsidian vault or an external drive
 included, and every script in the repo follows it:
 
@@ -217,14 +217,14 @@ see each topic's keywords and top episodes, and write your own names into
 Built to be safe to run on your own machine:
 
 - **Localhost only.** The server binds to `127.0.0.1`, and every request's
-  `Host` and `Origin` are checked — other web pages you have open cannot reach
+  `Host` and `Origin` are checked other web pages you have open cannot reach
   it (no cross-site requests, no DNS rebinding).
 - **Nothing leaves your machine** when you search. The only network traffic is
   the corpus builder fetching public transcript pages.
 - **Security-scanned.** v1.0.0 was scanned with
   [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (static
-  analysis): **no high or critical findings.** The one medium finding — the
-  Windows build script runs PyInstaller with a fixed argument list — was
+  analysis): **no high or critical findings.** The one medium finding the
+  Windows build script runs PyInstaller with a fixed argument list was
   reviewed and accepted.
 - **Guarded on every change.** CI runs the regression tests and fails the
   build if any transcript or search-index file is ever committed. Dependencies
@@ -250,7 +250,7 @@ no PyTorch, no GPU.
 
 ## License & attribution
 
-MIT — see [LICENSE](LICENSE).
+MIT see [LICENSE](LICENSE).
 
 Not affiliated with, endorsed by, or produced by Lex Fridman. An independent
 tool for searching publicly available transcripts. The podcast and its
