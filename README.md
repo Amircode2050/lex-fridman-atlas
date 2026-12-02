@@ -53,7 +53,7 @@ mind a computer?"* and you'll surface conversations about computation and
 consciousness that never use your phrasing.
 
 > *"Who talked about Stoicism and a Roman emperor?"* → Gregory Aldrete, #443,
-> at 2:49:42: "The two most famous stoics, one was an emperor and one was a slave."
+> at 2:49:42: "Stoicism as a philosophical ideology had a role to play during that time."
 
 **Topics.** The conversations organise themselves into forty topics, from
 *Deep Learning & LLM Architecture* to *Grappling & Martial Arts* to *Ancient &
