@@ -2,7 +2,7 @@
 
 ![Lex Fridman Podcast Atlas](assets/banner.png)
 
-[![CI](https://github.com/Amircode2050/lex-fridman-podcast-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Amircode2050/lex-fridman-podcast-atlas/actions/workflows/ci.yml)
+[![CI](https://github.com/Amircode2050/lex-fridman-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Amircode2050/lex-fridman-atlas/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Runs locally](https://img.shields.io/badge/runs-100%25%20locally-0e7490)
@@ -117,11 +117,11 @@ Two ways in. **Option A** is a double-click Windows app for exploring.
 
 ### Option A: Windows app
 
-1. Open the [**Releases**](https://github.com/Amircode2050/lex-fridman-podcast-atlas/releases)
-   page and download **`Lex Fridman Podcast Atlas.exe`**.
+1. Open the [**Releases**](https://github.com/Amircode2050/lex-fridman-atlas/releases)
+   page and download **`Lex.Fridman.Podcast.Atlas.exe`**.
 2. *(Optional)* confirm the download is genuine in PowerShell:
    ```powershell
-   Get-FileHash ".\Lex Fridman Podcast Atlas.exe" -Algorithm SHA256
+   Get-FileHash ".\Lex.Fridman.Podcast.Atlas.exe" -Algorithm SHA256
    ```
    and compare it with the SHA-256 printed in the release notes.
 3. Double-click it. The app is not code-signed, so Windows SmartScreen will warn
@@ -145,8 +145,8 @@ which comes with Option B.
 **2. Get the code**
 
 ```bash
-git clone https://github.com/Amircode2050/lex-fridman-podcast-atlas.git
-cd lex-fridman-podcast-atlas
+git clone https://github.com/Amircode2050/lex-fridman-atlas.git
+cd lex-fridman-atlas
 ```
 
 **3. Create an isolated environment** (keeps these packages out of the rest of your system)
