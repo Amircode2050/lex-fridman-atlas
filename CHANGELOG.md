@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-02
+
+### Changed
+- The pre-built graph now covers 495 episodes (through #506).
+
+### Fixed
+- The scraper follows the transcript link from the podcast index instead of
+  guessing it, so episodes whose transcript page has a different name are no
+  longer skipped.
+- Panel and debate episodes list their speakers as guests instead of the
+  episode's topic (for example #459, #503 and #504).
+- Rebuilding the search index drops passages of episode files that were
+  renamed or deleted, so no passage is returned twice.
+
 ## [1.0.0] - 2026-09-27
 
 First public release.

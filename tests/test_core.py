@@ -25,6 +25,31 @@ def test_title_parser_handles_both_page_shapes():
         == (502, "", "Psychiatry, ECT")
 
 
+def test_panel_episode_guests_come_from_speakers():
+    # Episode #504: the title prefix is a topic, so the speakers are the guests.
+    seg = '<div class="ts-segment"><span class="ts-name">{}</span><span class="ts-timestamp">(00:00:01)</span><span class="ts-text">Hi.</span></div>'
+    html = ("<title>Transcript for Russia-Ukraine War: Drones | Lex Fridman Podcast #504 - Lex Fridman</title>"
+            '<div class="entry-content">' + "".join(seg.format(n) for n in ("Lex Fridman", "Michael Kofman", "Preston Stewart")) + "</div>")
+    m = scrape_lex.parse_transcript(html, "ukraine-war")
+    assert (m["guest"], m["title"]) == ("Michael Kofman, Preston Stewart", "Russia-Ukraine War: Drones")
+
+
+def test_index_drops_passages_of_renamed_files():
+    import ask_lex
+    c = os.environ["LEX_CORPUS"]
+    np.save(os.path.join(c, "index.npy"), np.eye(2, dtype=np.float32))
+    json.dump([{"file": "gone.md"}, {"file": "kept.md"}], open(os.path.join(c, "index_meta.json"), "w"))
+    open(os.path.join(c, "kept.md"), "w").close()
+    try:
+        ask_lex.chunk_file = lambda p: []        # kept.md is already indexed; nothing new to embed
+        ask_lex.build()
+        assert [m["file"] for m in json.load(open(os.path.join(c, "index_meta.json")))] == ["kept.md"]
+        assert np.load(os.path.join(c, "index.npy")).tolist() == [[0.0, 1.0]]
+    finally:
+        for n in ("index.npy", "index_meta.json", "kept.md"):
+            os.remove(os.path.join(c, n))
+
+
 def test_frontmatter_keeps_obsidian_block_lists():
     kv = dict(enrich_frontmatter.parse_lines(
         "episode: 194\ntags:\n  - podcast\n  - my-tag\naliases:\n  - \"Weinstein, B.\"\nseries: x"))

@@ -111,6 +111,10 @@ def build(force=False):
     meta = []
     if os.path.exists(META_PATH) and not force:
         meta = json.load(open(META_PATH, encoding="utf-8"))
+    # Drop passages of episode files deleted or renamed since the last build.
+    keep = [i for i, m in enumerate(meta) if os.path.exists(os.path.join(CORPUS, m["file"]))]
+    pruned = len(meta) - len(keep)
+    meta = [meta[i] for i in keep]
     done_files = {m["file"] for m in meta}
     files = [p for p in glob.glob(os.path.join(CORPUS, "*.md"))
              if os.path.basename(p) not in done_files or force]
@@ -122,14 +126,17 @@ def build(force=False):
             m["text"] = re.sub(r"\s+", " ", text).strip()
             new_texts.append(text)
             new_meta.append(m)
-    if not new_texts:
+    if not new_texts and not pruned:
         print("Index already up to date.")
         return
-    print(f"Embedding {len(new_texts)} new chunks from {len(files)} files...")
-    vecs = embed(new_texts)
+    if pruned:
+        print(f"Dropping {pruned} chunks of removed or renamed files.")
+    if new_texts:
+        print(f"Embedding {len(new_texts)} new chunks from {len(files)} files...")
+    vecs = embed(new_texts) if new_texts else None
     if os.path.exists(EMB_PATH) and not force:
-        old = np.load(EMB_PATH)
-        vecs = np.vstack([old, vecs])
+        old = np.load(EMB_PATH)[keep]
+        vecs = old if vecs is None else np.vstack([old, vecs])
     np.save(EMB_PATH, vecs)
     meta = meta + new_meta
     json.dump(meta, open(META_PATH, "w", encoding="utf-8"), ensure_ascii=False)

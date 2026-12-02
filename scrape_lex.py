@@ -4,7 +4,7 @@ scrape_lex.py - Build/refresh a local Markdown knowledge base of the
 Lex Fridman Podcast.
 
 Source: lexfridman.com. Official-first (clean speaker-labeled transcript at
-{slug}-transcript), YouTube auto-caption fallback where no official transcript
+the transcript page the index links to), YouTube auto-caption fallback where no official transcript
 exists. One .md file per episode, resumable via .scraped.json manifest.
 
 Usage:
@@ -72,12 +72,12 @@ def hms(seconds):
 
 
 def enumerate_episodes():
-    """Return ordered list of {slug, ytid, has_transcript} from the podcast index."""
+    """Return ordered list of {slug, ytid, transcript} from the podcast index."""
     soup = BeautifulSoup(fetch(INDEX_URL).text, "lxml")
     eps, seen = [], set()
     for it in soup.select("div.episode-item"):
         slug = ytid = None
-        has_tr = False
+        tr_url = None
         for a in it.find_all("a", href=True):
             href = a["href"]
             if a.get_text(strip=True) == "Episode":
@@ -88,10 +88,10 @@ def enumerate_episodes():
             if m:
                 ytid = m.group(1)
             if href.rstrip("/").endswith("-transcript"):
-                has_tr = True
+                tr_url = requests.compat.urljoin(BASE, href)  # real URL; slug-based guess can 404
         if slug and slug not in seen and slug not in NON_EPISODE:
             seen.add(slug)
-            eps.append(dict(slug=slug, ytid=ytid, has_transcript=has_tr))
+            eps.append(dict(slug=slug, ytid=ytid, transcript=tr_url))
     return eps
 
 
@@ -150,6 +150,9 @@ def parse_transcript(html, slug):
             tx = tx.get_text(" ", strip=True) if tx else ""
             if tx:
                 lines.append(("seg", name, ts, tx))
+    spk = list(dict.fromkeys(ln[1] for ln in lines if ln[0] == "seg" and ln[1] and ln[1] not in ("Lex Fridman", "Lex")))
+    if spk and guest.lower() not in {s.lower() for s in spk}:  # panel episode or no "GUEST:" prefix: the speakers are the guests
+        guest, subj = ", ".join(spk), f"{guest}: {subj}" if guest else subj
     body = []
     for ln in lines:
         if ln[0] == "chapter":
@@ -218,7 +221,7 @@ def render_md(m):
         f"- Episode page: {BASE}{m['slug']}/",
     ]
     if m["source"] == "official":
-        links.append(f"- Transcript: {BASE}{m['slug']}-transcript")
+        links.append(f"- Transcript: {m.get('tr_url') or BASE + m['slug'] + '-transcript'}")
     return "\n".join(fm) + "\n" + m["body"] + "\n" + "\n".join(links) + "\n"
 
 
@@ -260,9 +263,9 @@ def main():
         # allow slugs not on the index page (manual override -> assume fallback)
         for s in args.only:
             if not any(e["slug"] == s for e in eps):
-                eps.append(dict(slug=s, ytid=None, has_transcript=False))
+                eps.append(dict(slug=s, ytid=None, transcript=None))
     else:
-        n_tr = sum(1 for e in eps if e["has_transcript"])
+        n_tr = sum(1 for e in eps if e["transcript"])
         print(f"Enumerated {len(eps)} episodes; {n_tr} have official transcripts.")
 
     stats = dict(official=0, fallback=0, skipped=0, failed=0)
@@ -277,9 +280,10 @@ def main():
         if args.limit and done >= args.limit:
             break
         try:
-            if ep["has_transcript"]:
-                r = fetch(BASE + slug + "-transcript")
+            if ep["transcript"]:
+                r = fetch(ep["transcript"])
                 m = parse_transcript(r.text, slug)
+                m["tr_url"] = ep["transcript"]
                 stats["official"] += 1
             else:
                 m = parse_youtube_fallback(slug, ep["ytid"])
