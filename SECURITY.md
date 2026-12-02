@@ -29,9 +29,9 @@ Lex Fridman Podcast Atlas is designed to run on your own machine, for you alone.
 - **No network at query time.** Search runs against a local embedding index. No
   API key, no account, no telemetry.
 - **The only outbound traffic** is the corpus builder (`scrape_lex.py`), which
-  fetches public transcript pages from lexfridman.com and, as a fallback,
+  fetches the public conversation pages from lexfridman.com and, as a fallback,
   YouTube captions.
-- **No code execution from data.** Transcripts and the graph are rendered as
+- **No code execution from data.** Conversation text and the graph are rendered as
   escaped text; links are restricted to `http(s)`.
 
 Reports about any of these guarantees failing are especially welcome.

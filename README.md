@@ -32,8 +32,8 @@ Not affiliated with or endorsed by Lex Fridman. An independent tool that links y
 | | |
 |---|---|
 | ![Ask](assets/ask.jpg)<br>**Ask**: plain-language questions, real moments, quoted exactly | ![Episode page](assets/episode.jpg)<br>**Episode page**: topic mix, who and what it mentions, similar episodes, chapters |
-| ![Topics](assets/topics.jpg)<br>**Topics**: forty themes found in what is actually said | ![Map](assets/map.jpg)<br>**Map**: every episode, placed by what it discusses |
-| ![Library](assets/library.jpg)<br>**Library**: every episode, with a week-by-week publishing strip | ![People](assets/people.jpg)<br>**People**: the names the show keeps returning to |
+| ![Topics](assets/topics.jpg)<br>**Topics**: forty themes found in what is actually said | ![Map](assets/map.jpg)<br>**Map**: every conversation, placed by what it discusses |
+| ![Library](assets/library.jpg)<br>**Library**: every conversation, with a week-by-week publishing strip | ![People](assets/people.jpg)<br>**People**: the names the show keeps returning to |
 | ![Perspectives](assets/perspectives.jpg)<br>**Perspectives**: one question, one answer per guest, side by side | ![Over time](assets/over-time.jpg)<br>**Over time**: how the show's subjects shifted, year by year |
 
 More in the [guide](GUIDE.md).
@@ -42,7 +42,7 @@ More in the [guide](GUIDE.md).
 
 **Ask.** Type a question the way you'd say it out loud. You get:
 
-- **What the transcripts say**: the three closest sentences, quoted exactly
+- **What the conversations say**: the three closest sentences, quoted exactly
   and never rewritten, each with its episode and a timestamp link.
 - **The moments themselves**: up to 20, best match first, grouped by episode,
   each with a **Watch at** button that opens the video at that second and a
@@ -61,12 +61,12 @@ Medieval Empires*. Nobody assigned them. Select one to see the episodes that
 spend the most time there: the fastest way to find the five episodes worth
 watching on a subject you're new to.
 
-**Map.** Every episode as a dot, placed near the episodes that discuss similar
+**Map.** Every conversation as a dot, placed near the ones that discuss similar
 things and coloured by its main topic. After a search, your results light up
 so you can see where in the show the answers live. Switch to **Guests** to see
 who bridges which topics.
 
-**Library.** Every episode in one filterable list (by name, format or topic),
+**Library.** Every conversation in one filterable list (by name, format or topic),
 under a strip with one square per week since 2018.
 
 **People.** The people, companies and places mentioned across the show, sized
@@ -85,7 +85,7 @@ Select any name to see where it's discussed and the years it peaked.
 
 **Everywhere.** Select any episode for its own page: the topic mix, who and
 what it mentions, the most similar episodes, and its chapters with timestamps.
-Press `Ctrl K` (`Cmd K` on a Mac) to jump to any episode, guest, topic or name.
+Press `Ctrl K` (`Cmd K` on a Mac) to jump to any conversation, guest, topic or name.
 A light/dark switch sits in the header.
 
 ## What makes it useful
@@ -131,7 +131,7 @@ Two ways in. **Option A** is a double-click Windows app for exploring.
 
 The app ships with a ready-made knowledge graph, so Topics, Map, Library,
 People, Connections, Over time and Return visits work straight away. Searching
-what was said (Ask and Perspectives) needs the transcripts on your computer,
+what was said (Ask and Perspectives) needs the conversations on your computer,
 which comes with Option B.
 
 <a id="option-b--from-source-full-features-windows--macos--linux"></a>
@@ -184,7 +184,7 @@ unattended, and resumable if interrupted)
 python update.py
 ```
 
-It fetches the transcripts from the public source, builds the local search
+It fetches the conversations from the public source, builds the local search
 index, the knowledge graph and the map. Restart `python lex_atlas.py` and Ask
 and Perspectives are live.
 
@@ -200,18 +200,18 @@ Obsidian notes (see *Also included*).
 > downloaded. Windows may print red "WinError 1314" lines while it does; they
 > are harmless, the download retries and completes on its own.
 
-**No transcripts are distributed with this repository.** They belong to their
+**None of the conversations are distributed with this repository.** They belong to their
 creator. The scraper fetches them from the public source onto your own machine,
 where they stay.
 
 ### Keeping the corpus somewhere else
 
-By default everything (transcripts, index, graph) lives next to the scripts.
+By default everything (conversations, index, graph) lives next to the scripts.
 Set `LEX_CORPUS` to put it anywhere, an Obsidian vault or an external drive
 included, and every script in the repo follows it:
 
 ```bash
-export LEX_CORPUS="/path/to/your/transcripts"     # Windows: set LEX_CORPUS=...
+export LEX_CORPUS="/path/to/your/conversations"     # Windows: set LEX_CORPUS=...
 ```
 
 ### Discovering your own topics (optional)
@@ -245,7 +245,7 @@ Built to be safe to run on your own machine:
   the internet, and the server only ever serves files from its own `static/`
   folder.
 - **Nothing leaves your machine** when you search. The only network traffic is
-  the corpus builder fetching public transcript pages.
+  the corpus builder fetching the public conversation pages.
 - **Security-scanned.** Every release is scanned with
   [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (static
   analysis) before it ships, and every finding is read in the source. For
@@ -255,7 +255,7 @@ Built to be safe to run on your own machine:
   update scripts running the project's own Python files with fixed arguments;
   all were reviewed and are false positives.
 - **Guarded on every change.** CI runs the regression tests and fails the
-  build if any transcript or search-index file is ever committed, or if the
+  build if any conversation text or search-index file is ever committed, or if the
   playground carries anything but titles and headings. Dependencies and CI
   actions are pinned.
 
@@ -268,8 +268,8 @@ for a full corpus and index. Everything is local and free, no PyTorch, no GPU.
 
 ## Limitations
 
-- **Auto-captions are imperfect.** Episodes without official transcripts fall
-  back to machine captions: misspelled names, no punctuation, occasional
+- **Auto-captions are imperfect.** Conversations the show has not published as
+  text fall back to machine captions: misspelled names, no punctuation, occasional
   mangled words. The timestamp link is always the ground truth.
 - **Retrieval finds moments, not summaries.** Ask for a specific idea rather
   than "summarise episode 400".
@@ -289,6 +289,6 @@ License).
 MIT, see [LICENSE](LICENSE).
 
 Not affiliated with, endorsed by, or produced by Lex Fridman. An independent
-tool for searching publicly available transcripts. The podcast and its
-transcripts remain the property of their creator; this repository contains no
-transcript content.
+tool for searching publicly available conversations. The podcast and its
+conversations remain the property of their creator; this repository contains
+none of their text.

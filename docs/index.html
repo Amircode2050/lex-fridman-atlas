@@ -312,12 +312,12 @@ footer a{color:var(--text-2)}
     <div class="ctl"><div class="seg" role="group" aria-label="Map mode"><button id="m-ep" aria-pressed="true">Episodes</button><button id="m-gu" aria-pressed="false">Guests</button></div>
       <button class="chip" id="m-clear" hidden>Clear search highlight</button></div>
     <label class="sr" for="m-topic">Highlight a topic</label><select class="field" id="m-topic" style="max-width:340px;margin-bottom:14px"></select>
-    <div class="mapbox"><svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Map of all episodes grouped by topic"></svg><div class="tip" id="tip"></div></div>
+    <div class="mapbox"><svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Map of every conversation, grouped by topic"></svg><div class="tip" id="tip"></div></div>
     <p class="mapnote" id="m-note"></p>
   </div></section>
 
   <section class="view" id="v-library" hidden aria-labelledby="t-library"><div class="wrap">
-    <div class="head"><h2>Every episode, in one place</h2><p>Filter by name, format or topic. Select a row to open the episode.</p></div>
+    <div class="head"><h2>Every conversation, in one place</h2><p>Filter by name, format or topic. Select a row to open the conversation.</p></div>
     <div class="strip" id="strip"></div>
     <div class="tools">
       <label class="sr" for="lf">Filter episodes</label><input id="lf" type="search" placeholder="Filter by title or guest" autocomplete="off">
@@ -364,7 +364,7 @@ footer a{color:var(--text-2)}
   <span><span id="runs">Runs entirely on this machine.</span> Design: <a href="https://github.com/Amircode2050/lantern-design-system">Lantern design system</a>.</span>
 </div></footer>
 
-<dialog id="pal" aria-label="Search everything"><input id="pal-q" type="search" placeholder="Search episodes, guests, topics, people..." autocomplete="off" aria-controls="pal-l"><ul id="pal-l" role="listbox"></ul></dialog>
+<dialog id="pal" aria-label="Search everything"><input id="pal-q" type="search" placeholder="Search conversations, guests, topics, people..." autocomplete="off" aria-controls="pal-l"><ul id="pal-l" role="listbox"></ul></dialog>
 <dialog id="dlg" aria-labelledby="dlg-t">
   <div class="dlg-h"><div style="flex:1"><h2 id="dlg-t"></h2><p id="dlg-s"></p></div>
   <button class="x" id="dlg-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
@@ -456,7 +456,7 @@ async function ask(){
     const groups = new Map();
     d.hits.forEach(h => { (groups.get(h.episode) || groups.set(h.episode, []).get(h.episode)).push(h); });
     LAST = new Set([...groups.keys()].map(id => (EPBYID[id]||{}).id).filter(Boolean));
-    const points = (d.points||[]).length ? `<div class="aside panel"><h2>What the transcripts say</h2><p class="sub2">The closest sentences, quoted exactly and not rewritten.</p><div class="pts">${d.points.map(x => `<div class="pt"><q>${esc(x.text)}</q>${cite(x)}</div>`).join('')}</div></div>` : '';
+    const points = (d.points||[]).length ? `<div class="aside panel"><h2>What the conversations say</h2><p class="sub2">The closest sentences, quoted exactly and not rewritten.</p><div class="pts">${d.points.map(x => `<div class="pt"><q>${esc(x.text)}</q>${cite(x)}</div>`).join('')}</div></div>` : '';
     box.innerHTML = points + `<div class="res-bar"><h2>${d.hits.length} moments from ${groups.size} episode${groups.size===1?'':'s'}</h2><span>for "${esc(q)}"</span></div>`
       + `<p class="order">Best match first. Moments from the same episode are grouped under it, in the order they appear in the video. The map shows where they sit in the show.</p>`
       + [...groups.entries()].map(([id, hs], i) => {
@@ -498,7 +498,7 @@ function openDlg(title, sub, eps, years){
   let sp = '';
   if (years){ const ys = Object.keys(years).sort(), mx = Math.max(...Object.values(years));
     sp = `<div class="spark" aria-label="Episodes per year">${ys.map(y => `<div><b style="height:${Math.max(4, years[y]/mx*70)}px" title="${years[y]} episodes in ${y}"></b><small>${y.slice(2)}</small></div>`).join('')}</div>`; }
-  $('#dlg-b').innerHTML = sp + eps.slice(0,60).map(([e]) => epRow(e, esc(KIND[e.kind]))).join('') + (eps.length>60?`<p class="note" style="padding:16px">Showing the 60 closest of ${eps.length}. The Library lists every episode.</p>`:'') + (eps.length?'':'<p class="note" style="padding:16px">No episodes.</p>');
+  $('#dlg-b').innerHTML = sp + eps.slice(0,60).map(([e]) => epRow(e, esc(KIND[e.kind]))).join('') + (eps.length>60?`<p class="note" style="padding:16px">Showing the 60 closest of ${eps.length}. The Library lists every conversation.</p>`:'') + (eps.length?'':'<p class="note" style="padding:16px">No episodes.</p>');
   if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg-b').scrollTop = 0;
 }
 function openTopic(id){ const t = TOP[id], eps = t.eps.filter(x => x[1]>.2); openDlg(t.label, `${eps.length} episodes, the ones that spend the most time here first`, eps); }
@@ -635,7 +635,7 @@ function paintMap(){
       const off = MOFF.has(tid), on = LAST.has(e.id), x = 40 + xy[0]*920, y = 30 + xy[1]*580;
       out += `<circle class="n" data-id="${esc(e.episode)}" data-tip="${esc('<small>'+num(e)+' · '+e.date+'</small>'+e.guest+': '+e.title)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:4.4}" fill="${TC(tid)}" style="opacity:${off?.06:(hl&&!on?.15:.9)}"/>`;
       if (on) out += `<circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; });
-    $('#m-note').textContent = hl ? `${LAST.size} episodes from your last search are highlighted.` : 'Each dot is an episode, coloured by its main topic. Search on the Ask page, then come back to see where the answers sit.';
+    $('#m-note').textContent = hl ? `${LAST.size} episodes from your last search are highlighted.` : 'Each dot is a conversation, coloured by its main topic. Search on the Ask page, then come back to see where the answers sit.';
   } else {
     const G2 = buildGuests(), anchors = G2.__anchors, list = Object.values(G2).filter(g => g.name);
     list.forEach(g => Object.entries(g.w).sort((a,b) => b[1]-a[1]).slice(0,1).forEach(([t]) => { out += `<line x1="${g.x.toFixed(1)}" y1="${g.y.toFixed(1)}" x2="${anchors[t][0].toFixed(1)}" y2="${anchors[t][1].toFixed(1)}"/>`; }));

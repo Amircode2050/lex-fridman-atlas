@@ -5,11 +5,11 @@ lex_atlas.py - "Lex Fridman Podcast Atlas": a local interface to the transcript 
     python lex_atlas.py            ->  http://localhost:8765
 
 Six views, all offline and free (the page itself lives in static/):
-  Ask       search by meaning across every episode; answers are real passages
+  Ask       search by meaning across every conversation; answers are real passages
             with the episode, the timestamp and a link that opens the video there.
   Topics    the 40 topics the conversations organise themselves into.
-  Map       every episode placed by what it discusses (map.json).
-  Library   every episode, filterable, with a week-by-week publishing strip.
+  Map       every conversation placed by what it discusses (map.json).
+  Library   every conversation, filterable, with a week-by-week publishing strip.
   People    the people, companies and places the show keeps returning to.
   Insights  Perspectives, Connections, Over time and Return visits.
 
@@ -34,7 +34,7 @@ STATIC = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(_
 VIEWER = getattr(sys, "frozen", False)
 FULL_URL = "https://github.com/Amircode2050/lex-fridman-atlas#option-b--from-source-full-features-windows--macos--linux"
 NO_ASK = ("Search by meaning isn't part of the Windows app: it reads what was said in "
-          "each episode, which needs the transcripts on your computer. Topics, Map, "
+          "each conversation, which needs the conversations on your computer. Topics, Map, "
           "Library, People and most of Insights work here. For search, install the "
           "full version from source: " + FULL_URL) if VIEWER else (
           "No search index yet. Build it once with: python update.py "

@@ -24,7 +24,7 @@ language" works better than "NLP".
 
 ### Reading the results
 
-- **What the transcripts say** quotes the three closest sentences exactly.
+- **What the conversations say** quotes the three closest sentences exactly.
   Nothing is rewritten or summarised. Each one links to its moment.
 - **Moments**: up to 20, best match first. Moments from the same episode are
   grouped under one heading and follow the order of the video.
@@ -47,9 +47,9 @@ those episodes, the ones that spend the most time on it first.
 
 ## 3. Map
 
-![The map of every episode](assets/map.jpg)
+![The map of every conversation](assets/map.jpg)
 
-Every episode is a dot, placed near the episodes that talk about similar
+Every conversation is a dot, placed near the ones that talk about similar
 things and coloured by its main topic. Pick a topic from the list to show it on
 its own, and hover a dot for its title. After a search on the Ask page, the
 episodes it found light up here.
@@ -61,7 +61,7 @@ cover, so the guests between two topics are the bridges.
 
 ![The library](assets/library.jpg)
 
-Every episode in one list. The strip at the top shows one square per week,
+Every conversation in one list. The strip at the top shows one square per week,
 coloured by format: interview, panel or debate, and the early MIT AI Podcast
 era. Filter by title or guest, by format or by topic. Select a row to open the
 episode.
@@ -105,8 +105,8 @@ coloured by what that conversation was mostly about. Select a dot to open it.
 ![An episode](assets/episode.jpg)
 
 Select any episode anywhere to see its topic mix, the people, companies and
-places it mentions, the most similar episodes, and (for episodes with an
-official transcript) its chapters, each one opening the video at that point.
+places it mentions, the most similar episodes, and (for conversations the show
+published as text) its chapters, each one opening the video at that point.
 
 ## 8. Search everything (Ctrl K)
 
@@ -138,5 +138,5 @@ Restart the Atlas afterwards.
 - **"No search index yet"**: build it once with `python update.py`.
 - **Every result scores below 0.3**: the show probably says little about it.
   Rephrase it as the idea you are after.
-- **A quote reads oddly**: episodes without an official transcript use YouTube's
+- **A quote reads oddly**: conversations the show has not published as text use YouTube's
   automatic captions. The Watch button always takes you to what was actually said.
