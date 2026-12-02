@@ -32,7 +32,7 @@ STATIC = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(_
 # tools, so search can never work there. Say so instead of pointing at steps
 # the user cannot take.
 VIEWER = getattr(sys, "frozen", False)
-FULL_URL = "https://github.com/Amircode2050/lex-fridman-podcast-atlas#option-b--from-source-full-features-windows--macos--linux"
+FULL_URL = "https://github.com/Amircode2050/lex-fridman-atlas#option-b--from-source-full-features-windows--macos--linux"
 NO_ASK = ("Search by meaning isn't part of the Windows app: it reads what was said in "
           "each episode, which needs the transcripts on your computer. Topics, Map, "
           "Library, People and most of Insights work here. For search, install the "
