@@ -21,7 +21,11 @@ Runs entirely on your machine. No API key, no account, no cloud, no telemetry.
 
 ![Ask the Lex Fridman Podcast anything](assets/home.jpg)
 
+Not affiliated with or endorsed by Lex Fridman. An independent tool that links you to the show's own videos.
+
 **New here?** Read the [step-by-step guide](GUIDE.md).
+
+**Try it online:** [the playground](https://amirrahdari.com/lex-fridman-atlas/) runs in your browser with no install. It browses every topic, the map, the library, people and insights, and searches episode titles, guests and chapter headings. For search by meaning across every word, run the Atlas on your own machine.
 
 ## A look around
 
@@ -227,8 +231,8 @@ see each topic's keywords and top episodes, and write your own names into
   series, date, source, link.
 - **`enrich_frontmatter.py`** writes each episode's topics and tags back into
   its own YAML frontmatter, so your notes stay useful outside this tool.
-- **`docs/`** is a browser-only playground of the Atlas (built with
-  `python build_site.py`). It browses everything and searches episode titles,
+- **`docs/`** is the browser-only [playground](https://amirrahdari.com/lex-fridman-atlas/)
+  (rebuild it with `python build_site.py`). It browses everything and searches episode titles,
   guests and chapter headings; search by meaning needs the full version.
 
 ## Security
@@ -275,8 +279,8 @@ for a full corpus and index. Everything is local and free, no PyTorch, no GPU.
 
 ## Credits
 
-Interface design uses the [Lantern design system](https://github.com/Amircode2050/lantern-design-system)
-(a near-black ground with one cyan light), including its original library
+Interface design uses the Lantern design system (a near-black ground with one
+cyan light), including its original library
 illustration. Typefaces Space Grotesk, Inter and JetBrains Mono (SIL Open Font
 License).
 
