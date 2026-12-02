@@ -8,6 +8,8 @@ Every script in this repository reads and writes the same working set:
     index.npy           embedding matrix
     index_meta.json     one record per passage
     graph.json          the knowledge graph
+    map.json            2D episode positions (build_map.py)
+    chapters.json       chapter headings and start times (build_map.py)
     .scraped.json       scraper manifest
     .ner_cache.json     entity-extraction cache
     .ep_topics.json     episode -> topic shares

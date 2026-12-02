@@ -26,6 +26,7 @@ args = [
     "--console",
     "--clean",
     "--add-data", f"data{os.pathsep}data",
+    "--add-data", f"static{os.pathsep}static",      # the page itself
     "--add-data", f"topics.json{os.pathsep}.",
     "--add-data", f"topic_centers.npy{os.pathsep}.",  # keeps topic names valid when users build a corpus
     "--collect-all", "fastembed",

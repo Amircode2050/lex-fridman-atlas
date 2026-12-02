@@ -4,6 +4,42 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-02
+
+A redesign around six sections, and new ways to read across the whole show.
+
+### Added
+- **Ask**, rebuilt: a question as the headline, suggested questions,
+  "What the transcripts say" (the three closest sentences, quoted exactly) and
+  results grouped by episode with Watch-at buttons and a match bar.
+- **Episode page**: topic mix, the people, companies and places it mentions,
+  similar episodes, and chapters that open the video at each point.
+- **Map**: every episode placed by what it discusses (`build_map.py`), with a
+  Guests mode and search results lit up.
+- **Library**: a one-square-per-week publishing strip and filters by format
+  and topic.
+- **People**: the names the show keeps returning to, and who comes up together.
+- **Insights**: Perspectives (one answer per guest, side by side), Connections
+  (the shortest chain of conversations between two names), Over time (every
+  topic, year by year) and Return visits.
+- **Search everything** with `Ctrl K`, and a light/dark switch.
+- **`update.py`**: one command to build the corpus or add new episodes.
+- **Playground**: `build_site.py` builds a browser-only version into `docs/`
+  for GitHub Pages. It ships titles, chapter headings and the graph, never
+  transcript text.
+- **GUIDE.md**: an illustrated, step-by-step guide.
+
+### Changed
+- New interface design built on the Lantern design system: the same
+  near-black ground and cyan light, new type and an original illustration.
+- The page now lives in `static/` instead of inside `lex_atlas.py`.
+- Updates run from the command line (`update.py`) instead of a button.
+- The Obsidian Base moved to `obsidian/`.
+
+### Security
+- The server only serves files from inside `static/`, and the page loads
+  nothing from the internet (both covered by new tests).
+
 ## [1.0.1] - 2026-12-02
 
 ### Changed

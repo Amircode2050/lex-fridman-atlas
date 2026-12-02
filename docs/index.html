@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<script src="playground.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lex Fridman Podcast Atlas</title>
+<meta name="description" content="Ask the Lex Fridman Podcast anything: a private, offline search engine and knowledge graph that runs on your own machine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d0f10'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/fonts.css">
+<link rel="stylesheet" href="static/tokens.css">
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1);--z-header:20;--gutter:clamp(16px,4vw,48px);--measure:68ch}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16.5px/1.55 var(--font-sans);-webkit-font-smoothing:antialiased;min-height:100dvh;
+  background-image:radial-gradient(1200px 700px at 78% -8%,color-mix(in oklab,var(--ground-600) 70%,transparent),transparent 70%)}
+a{color:inherit}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
+
+header.top{position:sticky;top:0;z-index:var(--z-header);background:color-mix(in oklab,var(--bg) 94%,transparent);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:12px;font:500 19px/1 var(--font-display);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--accent-100) 0 22%,var(--accent-300) 38%,transparent 72%);box-shadow:0 0 18px color-mix(in oklab,var(--accent-300) 55%,transparent);flex:none}
+nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:10px 13px;min-height:44px;color:var(--text-2);position:relative;border-radius:6px;white-space:nowrap;transition:color .2s}
+.tab:hover,.tab[aria-selected=true]{color:var(--text)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:13px;right:13px;bottom:4px;height:2px;border-radius:2px;background:var(--accent-fg)}
+.tab .new{font:500 10.5px var(--font-mono);color:var(--accent-fg);margin-left:6px;vertical-align:2px}
+.theme,.palbtn{background:none;border:1px solid var(--border);height:44px;border-radius:32px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--text-2);flex:none}
+.theme{width:44px}.palbtn{padding:0 14px}
+.theme:hover,.palbtn:hover{color:var(--text);border-color:var(--pale-300)}
+.palbtn kbd{font:400 12px var(--font-mono);color:var(--text-3)}
+
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.hero .art{position:absolute;inset:0 -10% 0 40%;pointer-events:none}
+.hero .art .lt,[data-theme=light] .hero .art .dk{display:none}[data-theme=light] .hero .art .lt{display:block}
+.hero .art img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block}
+.hero .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0,color-mix(in oklab,var(--bg) 40%,transparent) 26%,transparent 55%),linear-gradient(0deg,var(--bg) 0,transparent 26%)}
+.hero .copy{position:relative;z-index:1;padding:clamp(40px,8vw,104px) 0 clamp(36px,6vw,72px);max-width:640px}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.2rem);line-height:1.02;letter-spacing:-.025em}
+.hero .answer{margin-top:20px;font:500 clamp(1.05rem,1.6vw,1.3rem)/1.4 var(--font-sans);color:var(--accent-fg);max-width:46ch}
+.ask{margin-top:32px;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:32px;padding:6px 6px 6px 22px;transition:border-color .2s,box-shadow .2s}
+.ask:focus-within{border-color:var(--accent-fg);box-shadow:0 0 0 4px color-mix(in oklab,var(--accent-300) 18%,transparent)}
+.ask input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:400 18px/1.3 var(--font-sans);height:48px;outline:none}
+.ask input::placeholder{color:var(--text-3);opacity:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:32px;padding:0 22px;min-height:44px;font-weight:500;text-decoration:none;background:var(--surface-2);border:1px solid var(--border);color:var(--text);transition:background .2s,transform .2s var(--ease)}
+.btn:hover{background:var(--core-900)}
+.btn:active{transform:scale(.97)}
+.btn.accent{background:var(--accent-fg);color:var(--on-accent);border-color:transparent}
+.btn.accent:hover{background:var(--accent-200)}
+.hints{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{text-align:left;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:32px;border:1px solid var(--border);background:none;color:var(--text-2);font-size:14.5px;transition:border-color .2s,color .2s,background .2s}
+.chip:hover{border-color:var(--pale-300);color:var(--text);background:var(--surface)}
+.chip[aria-pressed=true]{background:var(--surface-2);border-color:var(--accent-fg);color:var(--text)}
+.pg{margin-top:20px;color:var(--text-3);font-size:14px;max-width:56ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;color:var(--text-3);font-size:14px}
+.stats b{color:var(--text);font:500 15px var(--font-mono)}
+
+main{padding-bottom:96px}
+.view[hidden]{display:none}
+.view:not([hidden]){animation:rise .5s var(--ease) both}
+.head{padding:clamp(32px,5vw,64px) 0 28px;max-width:780px}
+.head h2{font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.08;letter-spacing:-.02em}
+.head p{margin-top:14px;color:var(--text-2);font-size:18px;max-width:60ch}
+
+.res-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:36px 0 12px;border-bottom:1px solid var(--border)}
+.res-bar h2{font-size:1.5rem}
+.res-bar span{color:var(--text-3);font-size:14px}
+.order{color:var(--text-3);font-size:13.5px;padding:10px 0 0;max-width:70ch}
+.aside{margin-top:28px}
+.panel{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:20px 22px}
+.panel h2,.panel h3{font-size:1.15rem;margin-bottom:4px}
+.sub2{color:var(--text-3);font-size:13.5px;margin-bottom:14px}
+.pts{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.pt{padding:12px 0}
+.pt q{display:block;quotes:none;color:var(--text);line-height:1.55}
+.src{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font:400 12.5px var(--font-mono);color:var(--text-3);text-decoration:none}
+.src:hover{color:var(--accent-fg)}
+.group{border-bottom:1px solid var(--border);padding:28px 0;animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
+.group > header{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.group h3{font-size:1.28rem;line-height:1.25}
+.group h3 button{all:unset;cursor:pointer}
+.group h3 button:hover{color:var(--accent-fg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--text-3);font-size:14px;align-items:center}
+.meta .ep{font-family:var(--font-mono);color:var(--text-2)}
+.psg{display:grid;grid-template-columns:104px 1fr;gap:6px 24px;padding:18px 0}
+.psg + .psg{border-top:1px dashed var(--border)}
+.when{font:500 15px var(--font-mono);color:var(--accent-fg);padding-top:3px}
+.when small{display:block;color:var(--text-3);font-weight:400;font-size:12.5px;margin-top:4px}
+.psg blockquote{margin:0;color:var(--text-2);max-width:var(--measure);line-height:1.65}
+.foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.rel{display:inline-flex;align-items:center;gap:10px;font:400 13px var(--font-mono);color:var(--text-3)}
+.rel i{display:block;width:84px;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.rel i b{display:block;height:100%;background:var(--accent-fg);border-radius:4px}
+.tag{font-size:13px;color:var(--text-2);border:1px solid var(--border);border-radius:32px;padding:3px 12px;background:none;min-height:28px}
+button.tag:hover{border-color:var(--pale-300);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.note{padding:56px 0;color:var(--text-2);max-width:56ch}
+.note h3{font-size:1.4rem;margin-bottom:8px;color:var(--text)}
+.skel{height:132px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--surface-2) 70%,transparent),transparent);background-size:200% 100%;animation:sheen 1.4s linear infinite}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px 18px;transition:border-color .25s,transform .35s var(--ease);animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*18ms);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--k)}
+.tile:hover{border-color:var(--pale-300);transform:translateY(-3px)}
+.tile h3{font-size:1.12rem;line-height:1.2}
+.tile .kw{font:400 12.5px/1.5 var(--font-mono);color:var(--text-3)}
+.cnt{margin-top:auto;display:flex;align-items:center;gap:10px;font:400 13px var(--font-mono);color:var(--text-2)}
+.cnt i{flex:1;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.cnt i b{display:block;height:100%;background:var(--accent-400);border-radius:4px}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 0 20px;position:sticky;top:64px;background:var(--bg);z-index:5}
+.tools input,.tools select,.field{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:32px;height:44px;padding:0 18px;font:inherit;min-width:0}
+.tools input{flex:1 1 240px}
+.tools input:focus,.tools select:focus,.field:focus{border-color:var(--accent-fg);outline:none}
+.count{color:var(--text-3);font:400 13px var(--font-mono);margin-left:auto}
+.row{display:grid;grid-template-columns:64px 100px 1fr 230px;gap:6px 20px;align-items:baseline;padding:14px 12px;border-bottom:1px solid var(--border);text-decoration:none;border-radius:6px;transition:background .15s}
+.row:hover{background:var(--surface)}
+.row .n{font:500 14px var(--font-mono);color:var(--text-2)}
+.row .d{font:400 13px var(--font-mono);color:var(--text-3)}
+.row .t{font-weight:500;line-height:1.3}
+.row .t small{display:block;color:var(--text-3);font-weight:400;font-size:14px;margin-top:2px}
+.row .k{font-size:13px;color:var(--text-3)}
+.row.thead{color:var(--text-3);font-size:12.5px;padding-top:4px}
+.row.thead:hover{background:none}
+.strip{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:16px 16px 12px;margin-bottom:20px;overflow-x:auto}
+.strip .yr{display:grid;grid-template-columns:40px repeat(52,1fr);gap:3px;align-items:center;min-width:700px;margin-bottom:3px}
+.strip .yr span{font:400 12px var(--font-mono);color:var(--text-3)}
+.strip .w{aspect-ratio:1;border-radius:3px;background:var(--surface-2);display:block}
+.strip a.w[data-k=interview]{background:var(--pale-200)}
+.strip a.w[data-k=mit]{background:var(--support-400)}
+.strip a.w[data-k=panel]{background:var(--accent-fg);box-shadow:0 0 8px color-mix(in oklab,var(--accent-300) 60%,transparent)}
+.strip a.w:hover{outline:2px solid var(--text);outline-offset:1px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--text-3)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.legend .chip{min-height:30px;font-size:13px;padding:0 11px}
+.legend .chip i{width:9px;height:9px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+.legend .chip[aria-pressed=false]{opacity:.4}
+.viz,.mapbox{position:relative;border:1px solid var(--border);border-radius:12px;background:radial-gradient(900px 500px at 50% 45%,var(--ground-700),var(--ground-950));overflow:hidden}
+#pack,#map{display:block;width:100%;height:auto}
+#pack .b{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:pop .7s var(--ease) both;animation-delay:calc(var(--i)*9ms);transition:opacity .25s}
+#pack .b circle{fill:color-mix(in oklab,var(--k) 16%,var(--ground-900));stroke:var(--k);stroke-width:1.5}
+#pack .b circle.halo{fill:var(--k);stroke:none;filter:blur(14px);opacity:.3}
+#pack .b:hover circle:not(.halo){fill:color-mix(in oklab,var(--k) 34%,var(--ground-900));stroke-width:2.5}
+#pack .b text{fill:var(--text);font:500 12px var(--font-sans);text-anchor:middle;pointer-events:none}
+#pack .b text.n{fill:var(--text-3);font:400 10.5px var(--font-mono)}
+#pack .b.off{opacity:.08;pointer-events:none}
+.sub{padding-top:56px}
+.sub h3{font-size:1.5rem;letter-spacing:-.01em}
+.sub p{color:var(--text-2);margin-top:8px;max-width:62ch}
+.mx-wrap{margin-top:20px;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:16px;overflow-x:auto}
+#matrix{display:block;min-width:620px;width:100%;height:auto}
+#matrix text{fill:var(--text-2);font:400 12px var(--font-sans)}
+#matrix .cell{cursor:pointer}
+#matrix .cell:hover{stroke:var(--accent-fg)!important;stroke-width:2}
+#matrix .num{font:500 11px var(--font-mono);fill:var(--on-accent);pointer-events:none}
+.mx-key{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--text-3);font-size:13px}
+.mx-key i{width:160px;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--surface-2),var(--accent-fg))}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:32px;padding:3px}
+.seg button{background:none;border:0;border-radius:32px;height:36px;padding:0 16px;color:var(--text-2)}
+.seg button[aria-pressed=true]{background:var(--surface-2);color:var(--text)}
+#map circle.n{transition:opacity .2s;cursor:pointer}
+#map .lab{fill:var(--text);font:500 12px var(--font-sans);text-anchor:middle;pointer-events:none}
+#map .tlab{font:500 11.5px var(--font-display);text-anchor:middle;pointer-events:none}
+#map line{stroke:var(--pale-300);stroke-opacity:.12}
+#map .ring{fill:none;stroke:var(--text);stroke-width:1.5;pointer-events:none;animation:pulse 2s var(--ease) infinite}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13.5px;max-width:300px;opacity:0;transition:opacity .12s;z-index:3}
+.tip small{display:block;color:var(--text-3);font:400 12px var(--font-mono);margin-bottom:2px}
+.mapnote{color:var(--text-3);font-size:13.5px;margin-top:12px}
+
+/* insights */
+.ins{display:grid;gap:28px}
+.ins .panel{padding:26px 28px}
+.ins .panel > h3{font-size:1.45rem;letter-spacing:-.01em}
+.ins .panel > p.sub2{font-size:15px;color:var(--text-2);max-width:66ch;margin:6px 0 20px}
+.tag.kicker{font:500 11.5px var(--font-mono);color:var(--accent-fg);border-color:color-mix(in oklab,var(--accent-300) 40%,transparent);display:inline-block;margin-bottom:10px}
+#drift{display:block;width:100%;height:auto}
+#drift text{fill:var(--text-3);font:400 12px var(--font-mono)}
+#drift rect{cursor:pointer;transition:opacity .15s}
+#drift rect:hover{opacity:.75}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.form .field{flex:1 1 220px}
+.form .arrow{color:var(--text-3);font-family:var(--font-mono)}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:22px}
+.chain .node{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:12px 16px;max-width:280px;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
+.chain .node small{display:block;font:400 11.5px var(--font-mono);color:var(--text-3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.chain .node b{font-weight:500}
+.chain .node.end{border-color:var(--accent-fg);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-300) 14%,transparent)}
+.chain .link{align-self:center;width:44px;height:2px;margin:0 4px;background:repeating-linear-gradient(90deg,var(--accent-fg) 0 4px,transparent 4px 9px)}
+.chain button.node{all:unset;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:12px 16px;max-width:280px}
+.chain button.node:hover{border-color:var(--pale-300)}
+.persp{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:22px}
+.card{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:18px 20px;display:flex;flex-direction:column;gap:10px;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
+.card .who{font:500 1.05rem var(--font-display)}
+.card .who small{display:block;font:400 12.5px var(--font-mono);color:var(--text-3);margin-top:3px}
+.card q{quotes:none;color:var(--text-2);line-height:1.6;font-size:15.5px}
+.card .foot{margin-top:auto}
+#visits{display:block;width:100%;height:auto}
+#visits text{fill:var(--text-2);font:400 13px var(--font-sans)}
+#visits text.y{fill:var(--text-3);font:400 12px var(--font-mono)}
+#visits line{stroke:var(--border)}
+#visits circle{cursor:pointer}
+#visits circle:hover{stroke:var(--text);stroke-width:2}
+
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:0;width:min(780px,calc(100vw - 24px));max-height:min(86dvh,860px);box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:color-mix(in oklab,var(--ground-950) 78%,transparent)}
+dialog[open]{animation:rise .35s var(--ease) both;display:flex;flex-direction:column}
+.dlg-h{display:flex;gap:16px;align-items:flex-start;padding:24px 24px 16px;border-bottom:1px solid var(--border)}
+.dlg-h h2{font-size:1.6rem;flex:1;line-height:1.15}
+.dlg-h p{color:var(--text-3);font-size:14px;margin-top:6px}
+.x{background:none;border:1px solid var(--border);border-radius:50%;width:44px;height:44px;flex:none;color:var(--text-2)}
+.x:hover{color:var(--text);border-color:var(--pale-300)}
+.dlg-b{overflow:auto;padding:6px 12px 16px}
+.dpad{padding:16px 24px 8px}
+.dpad h3{font-size:1rem;color:var(--text-2);margin:18px 0 8px;font-weight:500}
+.mix{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.mix ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.mix li{display:flex;align-items:center;gap:10px;color:var(--text-2)}
+.mix li i{width:10px;height:10px;border-radius:50%;flex:none}
+.chap{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--text-2);font-size:14.5px}
+.chap:hover{background:var(--surface-2);color:var(--text)}
+.chap .mono{color:var(--accent-fg);font-size:13px}
+.sim{display:grid;gap:2px}
+.sim button{all:unset;cursor:pointer;display:grid;grid-template-columns:52px 1fr 44px;gap:12px;padding:8px 10px;border-radius:6px;font-size:14.5px;color:var(--text-2)}
+.sim button:hover{background:var(--surface-2);color:var(--text)}
+.sim .mono{color:var(--text-3);font-size:13px}
+.spark{display:flex;align-items:flex-end;gap:10px;padding:16px 24px 6px;height:112px}
+.spark div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.spark b{display:block;width:100%;max-width:56px;background:linear-gradient(0deg,var(--accent-400),var(--accent-200));border-radius:4px 4px 0 0;min-height:2px}
+.spark small{font:400 12px var(--font-mono);color:var(--text-3)}
+#pal{width:min(620px,calc(100vw - 24px));top:12vh;margin:0 auto}
+#pal input{width:100%;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:400 18px var(--font-sans);padding:18px 22px;outline:none}
+#pal ul{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+#pal li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;cursor:pointer;color:var(--text-2)}
+#pal li[aria-selected=true]{background:var(--surface-2);color:var(--text)}
+#pal li .ty{font:400 12px var(--font-mono);color:var(--text-3);width:74px;flex:none}
+#pal li span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--text-3);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+footer a{color:var(--text-2)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheen{to{background-position:-200% 0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
+@media (max-width:900px){
+  .hero .art{inset:0;opacity:.35}
+  .psg{grid-template-columns:1fr}
+  .row{grid-template-columns:56px 1fr}.row .d,.row .k{grid-column:2;font-size:12.5px}.row.thead{display:none}
+  .palbtn kbd{display:none} header.top .wrap{gap:10px}
+}
+@media (max-width:520px){.brand span{display:none}.ask{padding-left:16px}.btn span.lbl{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#ask" aria-label="Lex Fridman Podcast Atlas"><i aria-hidden="true"></i><span>Lex Fridman Podcast Atlas</span></a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-ask" data-tab="ask" aria-selected="true">Ask</button>
+    <button class="tab" role="tab" id="t-topics" data-tab="topics" aria-selected="false">Topics</button>
+    <button class="tab" role="tab" id="t-map" data-tab="map" aria-selected="false">Map</button>
+    <button class="tab" role="tab" id="t-library" data-tab="library" aria-selected="false">Library</button>
+    <button class="tab" role="tab" id="t-people" data-tab="people" aria-selected="false">People</button>
+    <button class="tab" role="tab" id="t-insights" data-tab="insights" aria-selected="false">Insights</button>
+  </nav>
+  <button class="palbtn" id="palbtn" aria-label="Search everything"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>Ctrl K</kbd></button>
+  <button class="theme" id="theme" aria-label="Switch between dark and light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+</div></header>
+
+<main id="main">
+  <section class="view" id="v-ask" aria-labelledby="t-ask">
+    <div class="hero">
+      <div class="art" aria-hidden="true"><img class="dk" src="static/art/hero.jpg" alt=""><img class="lt" src="static/art/hero-light.jpg" alt=""></div>
+      <div class="wrap"><div class="copy">
+        <h1>Ask the Lex Fridman Podcast anything.</h1>
+        <p class="answer">Ask in plain language. Every answer is a real moment from the show, and opens the video at the second it was said.</p>
+        <form class="ask" id="ask-form" role="search">
+          <label class="sr" for="q">Question</label>
+          <input id="q" type="search" autocomplete="off" placeholder="Where do AI researchers disagree about AGI timelines?" enterkeyhint="search">
+          <button class="btn accent" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Search</span></button>
+        </form>
+        <div class="hints" id="hints" aria-label="Try one of these"></div>
+        <p class="pg" id="pgnote" hidden>Playground: this page searches episode titles, guests and chapter headings. For search by meaning across every word, run the Atlas on your own machine (see the README).</p>
+        <div class="stats" id="stats"></div>
+      </div></div>
+    </div>
+    <div class="wrap" id="results" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="v-topics" hidden aria-labelledby="t-topics"><div class="wrap">
+    <div class="head"><h2>What does the show talk about?</h2>
+      <p>Forty topics the conversations organise themselves into, found in what is actually said. Select one to see the episodes that spend the most time there.</p></div>
+    <div class="tiles" id="tiles"></div>
+  </div></section>
+
+  <section class="view" id="v-map" hidden aria-labelledby="t-map"><div class="wrap">
+    <div class="head"><h2>The whole show on one map</h2>
+      <p>Episodes that talk about similar things sit close together. Switch to guests to see who bridges which topics.</p></div>
+    <div class="ctl"><div class="seg" role="group" aria-label="Map mode"><button id="m-ep" aria-pressed="true">Episodes</button><button id="m-gu" aria-pressed="false">Guests</button></div>
+      <button class="chip" id="m-clear" hidden>Clear search highlight</button></div>
+    <label class="sr" for="m-topic">Highlight a topic</label><select class="field" id="m-topic" style="max-width:340px;margin-bottom:14px"></select>
+    <div class="mapbox"><svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Map of all episodes grouped by topic"></svg><div class="tip" id="tip"></div></div>
+    <p class="mapnote" id="m-note"></p>
+  </div></section>
+
+  <section class="view" id="v-library" hidden aria-labelledby="t-library"><div class="wrap">
+    <div class="head"><h2>Every episode, in one place</h2><p>Filter by name, format or topic. Select a row to open the episode.</p></div>
+    <div class="strip" id="strip"></div>
+    <div class="tools">
+      <label class="sr" for="lf">Filter episodes</label><input id="lf" type="search" placeholder="Filter by title or guest" autocomplete="off">
+      <div id="kinds" role="group" aria-label="Format" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <label class="sr" for="ltopic">Topic</label><select id="ltopic"></select>
+      <span class="count" id="lcount"></span>
+    </div>
+    <div class="row thead" aria-hidden="true"><span>No.</span><span>Date</span><span>Episode</span><span>Main topic</span></div>
+    <div id="rows"></div>
+  </div></section>
+
+  <section class="view" id="v-people" hidden aria-labelledby="t-people"><div class="wrap">
+    <div class="head"><h2>The people, companies and places the show keeps returning to</h2>
+      <p>Names mentioned across the conversations, sized by how many episodes discuss them. Select one to see where, and when it peaked.</p></div>
+    <div class="legend" id="legend" role="group" aria-label="Filter by type"></div>
+    <div class="viz"><svg id="pack" viewBox="0 0 1100 620" role="img" aria-label="Bubble map of the most mentioned people, organisations and places"></svg></div>
+    <div class="sub"><h3>Who comes up together</h3><p>How often two names are discussed in the same episode. Brighter means a closer pairing; select a cell to see those episodes.</p></div>
+    <div class="mx-wrap"><svg id="matrix" role="img" aria-label="Co-mention matrix of the most discussed names"></svg><div class="mx-key"><span>Rarely together</span><i></i><span>Often together</span></div></div>
+  </div></section>
+
+  <section class="view" id="v-insights" hidden aria-labelledby="t-insights"><div class="wrap">
+    <div class="head"><h2>What the whole show reveals</h2><p>Four ways to read across 495 conversations at once, instead of one episode at a time.</p></div>
+    <div class="ins">
+      <div class="panel" id="p-persp"><span class="tag kicker">Perspectives</span><h3>Where do guests disagree?</h3>
+        <p class="sub2">Ask one question and get one answer from each guest, side by side: their own words, each one click from the source.</p>
+        <form class="form" id="pf"><label class="sr" for="pq">Question</label><input class="field" id="pq" value="When will we build artificial general intelligence?"><button class="btn accent" type="submit">Compare guests</button></form>
+        <div class="persp" id="persp"></div></div>
+      <div class="panel"><span class="tag kicker">Connections</span><h3>How are two names connected?</h3>
+        <p class="sub2">Pick any two people, places, companies, guests or topics. The Atlas finds the shortest chain of conversations between them.</p>
+        <form class="form" id="cf"><label class="sr" for="ca">From</label><input class="field" id="ca" list="names" value="Albert Einstein"><span class="arrow" aria-hidden="true">to</span><label class="sr" for="cb">To</label><input class="field" id="cb" list="names" value="Bitcoin"><button class="btn accent" type="submit">Find the path</button></form>
+        <datalist id="names"></datalist><div class="chain" id="chain"></div></div>
+      <div class="panel"><span class="tag kicker">Over time</span><h3>How has the show changed?</h3>
+        <p class="sub2">All 40 topics, year by year. Brighter means a bigger share of that year. Select a cell to see those episodes.</p>
+        <svg id="drift" viewBox="0 0 1000 800" role="img" aria-label="Share of each topic per year"></svg><div class="key" id="drift-key"></div></div>
+      <div class="panel"><span class="tag kicker">Return visits</span><h3>Who keeps coming back?</h3>
+        <p class="sub2">Guests with three or more conversations, one dot per visit, coloured by what that conversation was mostly about.</p>
+        <svg id="visits" role="img" aria-label="Timeline of repeat guests"></svg></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Independent project. Not affiliated with or endorsed by Lex Fridman.</span>
+  <span><span id="runs">Runs entirely on this machine.</span> Design: <a href="https://github.com/Amircode2050/lantern-design-system">Lantern design system</a>.</span>
+</div></footer>
+
+<dialog id="pal" aria-label="Search everything"><input id="pal-q" type="search" placeholder="Search episodes, guests, topics, people..." autocomplete="off" aria-controls="pal-l"><ul id="pal-l" role="listbox"></ul></dialog>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg-h"><div style="flex:1"><h2 id="dlg-t"></h2><p id="dlg-s"></p></div>
+  <button class="x" id="dlg-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="dlg-b" id="dlg-b"></div>
+</dialog>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND = {interview:'Interview', panel:'Panel or debate', mit:'MIT AI Podcast era'};
+const kindOf = e => e.episode.startsWith('L') ? 'mit' : (/,| and | vs /i.test(e.guest) || /debate/i.test(e.title) ? 'panel' : 'interview');
+const HINTS = ['Where do AI researchers disagree about AGI timelines?','Who talked about Stoicism and a Roman emperor?','Is the mind a computer?','What makes a great programmer?','Why do empires collapse?'];
+const ENTK = {PERSON:['person','People','var(--accent-300)'], ORG:['org','Organisations','var(--support-200)'], GPE:['place','Places','var(--ok)'], EVENT:['other','Events and works','var(--pale-100)'], PRODUCT:['other','Events and works','var(--pale-100)'], WORK_OF_ART:['other','Events and works','var(--pale-100)']};
+let G = null, EP = [], EPBYID = {}, TOP = {}, EPTOP = {}, ENT = {}, SIM = {}, EPENT = {}, LAST = new Set(), MAPXY = null, ADJ = {}, NODE = {};
+const TC = id => `oklch(0.76 0.12 ${((+id)*37+190)%360})`;
+const num = e => /^\d+$/.test(e.episode) ? '#'+(+e.episode) : e.episode;
+const secs = t => (t||'0:0:0').split(':').reduce((a,x) => a*60 + (+x||0), 0);
+const ytAt = (url, ts) => url + (url.includes('?') ? '&' : '?') + 't=' + secs(ts) + 's';
+const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+try{ const t = localStorage.getItem('lex-atlas-theme'); if (t) document.documentElement.dataset.theme = t; }catch(e){}
+$('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; try{ localStorage.setItem('lex-atlas-theme', d.dataset.theme) }catch(e){} };
+
+const TABS = ['ask','topics','map','library','people','insights'];
+function show(tab, push=true){
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-'+tab);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  if (push) history.replaceState(null, '', '#'+tab);
+  ({topics:drawTopics, map:drawMap, library:drawLibrary, people:drawPeople, insights:drawInsights})[tab]?.();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelector('.brand').onclick = e => { e.preventDefault(); show('ask'); };
+
+async function boot(){
+  $('#pgnote').hidden = !window.PLAYGROUND;
+  if (window.PLAYGROUND) $('#runs').textContent = 'Playground edition. The full app runs on your own machine.';
+  $('#hints').innerHTML = HINTS.map(h => `<button class="chip" type="button">${esc(h)}</button>`).join('');
+  $('#hints').onclick = e => { const c = e.target.closest('.chip'); if (c){ $('#q').value = c.textContent; ask(); } };
+  G = await (await fetch('api/graph')).json();
+  const nodes = G.nodes || [];
+  nodes.forEach(n => NODE[n.id] = n);
+  EP = nodes.filter(n => n.type === 'episode').sort((a,b) => b.date.localeCompare(a.date));
+  EP.forEach(e => { e.kind = kindOf(e); EPBYID[e.episode] = e; EPBYID[e.id] = e; });
+  Object.entries(G.topics || {}).forEach(([id,t]) => TOP[id] = {...t, id, eps:[]});
+  nodes.filter(n => n.type === 'entity').forEach(n => ENT[n.id] = {...n, eps:[]});
+  ENTFIX();
+  const link = (a, b) => { (ADJ[a] ||= []).push(b); (ADJ[b] ||= []).push(a); };
+  (G.edges || []).forEach(e => {
+    if (e.type === 'covers'){ const ep = EPBYID[e.source], tid = e.target.split(':')[1];
+      if (ep && TOP[tid]){ TOP[tid].eps.push([ep, e.weight]); (EPTOP[ep.id] ||= []).push([tid, e.weight]); if (e.weight > .2) link(e.source, e.target); } }
+    else if (e.type === 'mentions'){ const tg = e.target in ALIAS ? ALIAS[e.target] : e.target, ep = EPBYID[e.source], en = ENT[tg];
+      if (ep && en){ const have = en.eps.find(x => x[0] === ep); if (have) have[1] += e.weight||1; else { en.eps.push([ep, e.weight||1]); (EPENT[ep.id] ||= []).push([en, e.weight||1]); link(e.source, tg); } } }
+    else if (e.type === 'similar_to'){ const a = EPBYID[e.source], b = EPBYID[e.target];
+      if (a && b){ (SIM[a.id] ||= []).push([b, e.weight]); (SIM[b.id] ||= []).push([a, e.weight]); } }
+    else if (e.type === 'appears_in') link(e.source, e.target);
+  });
+  [SIM, EPENT, EPTOP].forEach(o => Object.values(o).forEach(a => a.sort((x,y) => y[1]-x[1])));
+  [TOP, ENT].forEach(o => Object.values(o).forEach(t => t.eps.sort((a,b) => b[1]-a[1])));
+  const guests = nodes.filter(n => n.type === 'guest').length;
+  $('#stats').innerHTML = `<span><b>${EP.length}</b> episodes</span><span><b>${guests}</b> guests</span><span><b>${Object.keys(TOP).length}</b> topics</span><span><b>${Object.keys(ENT).length.toLocaleString()}</b> people, companies and places</span>`;
+  const h = location.hash.slice(1); show(TABS.includes(h) ? h : 'ask', false);
+}
+
+/* names: "Trump" joins "Donald Trump"; a bare first name ("Joe") is too ambiguous to keep */
+let ALIAS = {};
+function ENTFIX(){
+  const ppl = Object.values(ENT).filter(e => e.kind === 'PERSON'), full = ppl.filter(e => e.label.includes(' '));
+  Object.values(ENT).filter(e => !e.label.includes(' ') && (e.kind === 'PERSON' || e.kind === 'ORG')).forEach(s => {
+    const last = s.kind === 'PERSON' ? full.filter(f => f.label.split(' ').pop() === s.label) : [], first = full.some(f => f.label.split(' ')[0] === s.label);
+    if (last.length === 1) ALIAS[s.id] = last[0].id; else if (last.length > 1 || first) ALIAS[s.id] = null; });
+  Object.values(ENT).filter(e => e.label === 'PhD').forEach(e => ALIAS[e.id] = null);
+  Object.keys(ALIAS).forEach(id => { delete ENT[id]; delete NODE[id]; });
+  Object.values(ENT).forEach(e => e.label = e.label.replace(/^the /, ''));
+}
+/* ask */
+$('#ask-form').onsubmit = e => { e.preventDefault(); ask(); };
+/* the server explains why search is off (Windows app, or no index built yet); links in the message become real links */
+const unavailable = msg => `<div class="note" style="grid-column:1/-1"><h3>Search is not available here.</h3><p>${esc(msg).replace(/(https:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">installation steps</a>')}</p></div>`;
+const cite = x => `<a class="src" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(num(EPBYID[x.episode]||{episode:x.episode}))} at ${esc(x.timestamp)} <span aria-hidden="true">↗</span></a>`;
+async function ask(){
+  const q = $('#q').value.trim(); if (!q) return;
+  const box = $('#results'); box.innerHTML = '<div class="skel"></div>'.repeat(3);
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+  try{
+    const d = await (await fetch('api/ask?q='+encodeURIComponent(q)+'&k=20')).json();
+    if (d.error){ box.innerHTML = unavailable(d.error); return; }
+    if (!d.hits || !d.hits.length){ box.innerHTML = `<div class="note"><h3>Nothing close enough.</h3><p>Try describing the idea instead of a keyword, for example "whether machines can think".</p></div>`; return; }
+    const groups = new Map();
+    d.hits.forEach(h => { (groups.get(h.episode) || groups.set(h.episode, []).get(h.episode)).push(h); });
+    LAST = new Set([...groups.keys()].map(id => (EPBYID[id]||{}).id).filter(Boolean));
+    const points = (d.points||[]).length ? `<div class="aside panel"><h2>What the transcripts say</h2><p class="sub2">The closest sentences, quoted exactly and not rewritten.</p><div class="pts">${d.points.map(x => `<div class="pt"><q>${esc(x.text)}</q>${cite(x)}</div>`).join('')}</div></div>` : '';
+    box.innerHTML = points + `<div class="res-bar"><h2>${d.hits.length} moments from ${groups.size} episode${groups.size===1?'':'s'}</h2><span>for "${esc(q)}"</span></div>`
+      + `<p class="order">Best match first. Moments from the same episode are grouped under it, in the order they appear in the video. The map shows where they sit in the show.</p>`
+      + [...groups.entries()].map(([id, hs], i) => {
+        const ep = EPBYID[id] || {episode:id}, tops = (EPTOP[ep.id]||[]).slice(0,2);
+        hs.sort((a,b) => secs(a.timestamp) - secs(b.timestamp));
+        return `<article class="group" style="--i:${i}"><header>
+          <div class="meta"><span class="ep">${esc(num(ep))}</span><span>${esc(hs[0].guest || ep.guest)}</span>${ep.date?`<span class="mono">${esc(ep.date)}</span>`:''}${ep.kind&&ep.kind!=='interview'?`<span>${esc(KIND[ep.kind])}</span>`:''}</div>
+          <h3><button data-ep="${esc(id)}">${esc(ep.title || hs[0].title)}</button></h3>
+          <div class="chips">${tops.map(([t]) => `<button class="tag" data-topic="${t}">${esc(TOP[t].label)}</button>`).join('')}</div></header>
+          ${hs.map(h => { const pct = Math.max(6, Math.min(100, Math.round((h.score-0.25)/0.5*100)));
+            return `<div class="psg"><div class="when">${esc(h.timestamp)}<small>in the episode</small></div>
+              <div><blockquote>${esc(h.text)}</blockquote><div class="foot">
+                <a class="btn" href="${esc(h.link)}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a>
+                <span class="rel" title="Similarity to your question">match <i><b style="width:${pct}%"></b></i>${h.score.toFixed(2)}</span></div></div></div>`; }).join('')}
+        </article>`; }).join('');
+  }catch(err){ box.innerHTML = `<div class="note"><h3>The search did not run.</h3><p>The local server did not answer. Check that it is still running, then try again.</p></div>`; }
+}
+document.addEventListener('click', e => {
+  const ep = e.target.closest('[data-ep]'); if (ep){ e.preventDefault(); return openEpisode(EPBYID[ep.dataset.ep]); }
+  const en = e.target.closest('[data-ent]'); if (en) return openEntity(ENT[en.dataset.ent]);
+  const tp = e.target.closest('[data-topic]'); if (tp) return openTopic(tp.dataset.topic);
+});
+
+/* topics */
+function drawTopics(){
+  const tiles = $('#tiles'); if (tiles.dataset.done) return; tiles.dataset.done = 1;
+  const list = Object.values(TOP).sort((a,b) => b.eps.filter(x => x[1]>.2).length - a.eps.filter(x => x[1]>.2).length);
+  const max = Math.max(...list.map(t => t.eps.filter(x => x[1]>.2).length));
+  tiles.innerHTML = list.map((t,i) => { const n = t.eps.filter(x => x[1]>.2).length;
+    return `<button class="tile" data-topic="${t.id}" style="--i:${i};--k:${TC(t.id)}"><h3>${esc(t.label)}</h3>
+      <div class="kw">${t.keywords.slice(0,4).map(esc).join(' · ')}</div>
+      <div class="cnt"><i><b style="width:${Math.round(n/max*100)}%"></b></i>${n} episodes</div></button>`; }).join('');
+}
+function epRow(e, extra=''){ return `<a class="row" href="${esc(e.youtube)}" data-ep="${esc(e.episode)}">
+  <span class="n">${esc(num(e))}</span><span class="d">${esc(e.date)}</span>
+  <span class="t">${esc(e.title)}<small>${esc(e.guest)}</small></span><span class="k">${extra}</span></a>`; }
+function openDlg(title, sub, eps, years){
+  $('#dlg-t').textContent = title; $('#dlg-s').textContent = sub;
+  let sp = '';
+  if (years){ const ys = Object.keys(years).sort(), mx = Math.max(...Object.values(years));
+    sp = `<div class="spark" aria-label="Episodes per year">${ys.map(y => `<div><b style="height:${Math.max(4, years[y]/mx*70)}px" title="${years[y]} episodes in ${y}"></b><small>${y.slice(2)}</small></div>`).join('')}</div>`; }
+  $('#dlg-b').innerHTML = sp + eps.slice(0,60).map(([e]) => epRow(e, esc(KIND[e.kind]))).join('') + (eps.length>60?`<p class="note" style="padding:16px">Showing the 60 closest of ${eps.length}. The Library lists every episode.</p>`:'') + (eps.length?'':'<p class="note" style="padding:16px">No episodes.</p>');
+  if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg-b').scrollTop = 0;
+}
+function openTopic(id){ const t = TOP[id], eps = t.eps.filter(x => x[1]>.2); openDlg(t.label, `${eps.length} episodes, the ones that spend the most time here first`, eps); }
+$('#dlg-x').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* library */
+let LK = 'all';
+function drawLibrary(){
+  const el = $('#strip');
+  if (!el.dataset.done){ el.dataset.done = 1;
+    const by = {};
+    EP.forEach(e => { const d = new Date(e.date+'T00:00:00'), y = d.getFullYear(), w = Math.min(51, Math.floor((d - new Date(y,0,1))/604800000)); ((by[y] ||= {})[w] ||= []).push(e); });
+    el.innerHTML = Object.keys(by).sort().reverse().map(y => `<div class="yr"><span>${y}</span>${Array.from({length:52}, (_,w) => { const a = by[y][w]; if (!a) return '<i class="w"></i>';
+      const e = a[0]; return `<a class="w" data-k="${e.kind}" href="#" data-ep="${esc(e.episode)}" title="${esc(num(e)+': '+e.guest+', '+e.title+(a.length>1?' (+'+(a.length-1)+' more)':''))}"></a>`; }).join('')}</div>`).join('')
+      + '<div class="key"><span><i style="background:var(--pale-200)"></i>Interview</span><span><i style="background:var(--accent-fg)"></i>Panel or debate</span><span><i style="background:var(--support-400)"></i>MIT AI Podcast era</span><span>One square per week</span></div>';
+    $('#kinds').innerHTML = [['all','All'],...Object.entries(KIND)].map(([k,l]) => `<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+    $('#ltopic').innerHTML = '<option value="">All topics</option>' + Object.values(TOP).sort((a,b) => a.label.localeCompare(b.label)).map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
+    $('#kinds').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; LK = b.dataset.k; document.querySelectorAll('#kinds .chip').forEach(c => c.setAttribute('aria-pressed', c===b)); paint(); };
+    $('#lf').oninput = paint; $('#ltopic').onchange = paint;
+  }
+  paint();
+}
+function paint(){
+  const q = $('#lf').value.toLowerCase().trim(), tp = $('#ltopic').value;
+  const list = EP.filter(e => (LK==='all'||e.kind===LK) && (!q || (e.title+' '+e.guest+' '+e.episode).toLowerCase().includes(q)) && (!tp || (EPTOP[e.id]||[]).some(x => x[0]===tp && x[1]>.2)));
+  $('#lcount').textContent = `${list.length} of ${EP.length}`;
+  $('#rows').innerHTML = list.length ? list.map(e => { const m = (EPTOP[e.id]||[])[0]; return epRow(e, m ? esc(TOP[m[0]].label) : ''); }).join('') : '<div class="note"><h3>No episodes match.</h3><p>Clear a filter to see more.</p></div>';
+}
+
+/* people */
+function packBubbles(items, W, H){
+  const anchor = {person:[330,300], org:[800,210], place:[820,470], other:[120,500]}, placed = [];
+  items.forEach(it => { const [ax, ay] = anchor[it.kind] || [W/2, H/2];
+    for (let t = 0; t < 5000; t++){ const ang = t*0.55, rho = 4.6*Math.sqrt(t), x = ax + rho*Math.cos(ang)*1.3, y = ay + rho*Math.sin(ang);
+      if (x-it.r < 8 || x+it.r > W-8 || y-it.r < 8 || y+it.r > H-8) continue;
+      if (placed.every(p => Math.hypot(p.x-x, p.y-y) >= p.r+it.r+4)){ it.x = x; it.y = y; placed.push(it); return; } } });
+}
+function drawPeople(){
+  const svg = $('#pack'); if (svg.dataset.done) return; svg.dataset.done = 1;
+  const all = Object.values(ENT).filter(e => e.eps.length >= 6 && ENTK[e.kind]).sort((a,b) => b.eps.length - a.eps.length).slice(0, 120);
+  const max = all[0].eps.length;
+  const items = all.map(e => ({e, kind:ENTK[e.kind][0], c:ENTK[e.kind][2], r:13 + Math.sqrt(e.eps.length/max)*54}));
+  packBubbles(items, 1100, 620);
+  svg.innerHTML = items.filter(i => i.x != null).map((i,k) => { const lab = i.e.label, big = i.r > 30, fs = Math.max(10, Math.min(15, i.r*0.33));
+    return `<g class="b" data-ent="${esc(i.e.id)}" data-kind="${i.kind}" tabindex="0" role="button" aria-label="${esc(lab)}, ${i.e.eps.length} episodes" style="--k:${i.c};--i:${k}">
+      <title>${esc(lab)}: ${i.e.eps.length} episodes</title>${k<8?`<circle class="halo" cx="${i.x}" cy="${i.y}" r="${i.r}"/>`:''}<circle cx="${i.x}" cy="${i.y}" r="${i.r}"/>
+      ${i.r>22?`<text x="${i.x}" y="${i.y+(big?-1:4)}" style="font-size:${fs}px">${esc(lab.length>13&&i.r<40?lab.slice(0,12)+'.':lab)}</text>`:''}${big?`<text class="n" x="${i.x}" y="${i.y+fs+3}">${i.e.eps.length}</text>`:''}</g>`; }).join('');
+  svg.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ e.preventDefault(); e.target.closest('.b')?.dispatchEvent(new MouseEvent('click', {bubbles:true})); } };
+  const kinds = [...new Map(items.map(i => [i.kind, i])).values()], on = new Set(kinds.map(i => i.kind));
+  $('#legend').innerHTML = kinds.map(i => `<button class="chip" data-k="${i.kind}" aria-pressed="true" style="--k:${i.c}"><i></i>${ENTK[i.e.kind][1]}</button>`).join('');
+  $('#legend').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); b.setAttribute('aria-pressed', on.has(k));
+    svg.querySelectorAll('.b').forEach(g => g.classList.toggle('off', !on.has(g.dataset.kind))); };
+  drawMatrix();
+}
+function openEntity(en){ const years = {}; en.eps.forEach(([e]) => { const y = e.date.slice(0,4); years[y] = (years[y]||0)+1; });
+  openDlg(en.label, `Discussed in ${en.eps.length} episodes, the most mentions first`, en.eps, years); }
+function drawMatrix(){
+  const top = Object.values(ENT).filter(e => e.kind==='PERSON').sort((a,b) => b.eps.length - a.eps.length).slice(0,16);
+  const sets = top.map(e => new Set(e.eps.map(([x]) => x.id)));
+  const L = 150, T = 120, C = 40, N = top.length, svg = $('#matrix'); svg.setAttribute('viewBox', `0 0 ${L+N*C+10} ${T+N*C+10}`);
+  let out = '';
+  top.forEach((e,i) => { out += `<text x="${L-10}" y="${T+i*C+C/2+4}" text-anchor="end">${esc(e.label)}</text><text transform="translate(${L+i*C+C/2+4},${T-10}) rotate(-55)">${esc(e.label)}</text>`; });
+  top.forEach((a,i) => top.forEach((b,j) => { let n = 0; sets[i].forEach(id => { if (sets[j].has(id)) n++; });
+    const v = i===j ? 1 : n/Math.min(sets[i].size, sets[j].size), op = i===j ? .22 : Math.max(.05, Math.pow(v,1.3));
+    out += `<rect class="cell" data-i="${i}" data-j="${j}" x="${L+j*C+2}" y="${T+i*C+2}" width="${C-4}" height="${C-4}" rx="5" style="fill:var(--accent-fg);fill-opacity:${op.toFixed(3)};stroke:transparent"><title>${esc(a.label)} and ${esc(b.label)}: ${n} episodes</title></rect>`;
+    if (v > .5 && i!==j) out += `<text class="num" x="${L+j*C+C/2}" y="${T+i*C+C/2+4}" text-anchor="middle">${n}</text>`; }));
+  svg.innerHTML = out;
+  svg.onclick = e => { const r = e.target.closest('.cell'); if (!r) return; const i = +r.dataset.i, j = +r.dataset.j; if (i===j) return openEntity(top[i]);
+    const both = top[i].eps.filter(([x]) => sets[j].has(x.id)); openDlg(`${top[i].label} and ${top[j].label}`, `${both.length} episodes discuss both`, both); };
+}
+
+/* episode page */
+async function openEpisode(e){
+  if (!e) return;
+  const tops = (EPTOP[e.id]||[]).filter(x => x[1] > .05), sims = (SIM[e.id]||[]).slice(0,5), ents = (EPENT[e.id]||[]).slice(0,14);
+  $('#dlg-t').textContent = e.title;
+  $('#dlg-s').textContent = `${num(e)}  ·  ${e.guest}  ·  ${e.date}  ·  ${KIND[e.kind]}`;
+  const tot = tops.reduce((a,[,w]) => a+w, 0) || 1; let off = 0;
+  const arcs = tops.map(([id,w]) => { const f = w/tot, c = `<circle r="38" cx="50" cy="50" fill="none" stroke="${TC(id)}" stroke-width="16" stroke-dasharray="${(f*238.76).toFixed(1)} 238.76" stroke-dashoffset="${(-off*238.76).toFixed(1)}" transform="rotate(-90 50 50)"/>`; off += f; return c; }).join('');
+  $('#dlg-b').innerHTML = `<div class="dpad">
+    <p style="margin-bottom:14px"><a class="btn accent" href="${esc(e.youtube)}" target="_blank" rel="noopener">Watch the episode ${ARROW}</a></p>
+    <h3>What it covers</h3><div class="mix"><svg width="110" height="110" viewBox="0 0 100 100" role="img" aria-label="Topic mix">${arcs}</svg>
+      <ul>${tops.map(([id,w]) => `<li><i style="background:${TC(id)}"></i><button class="tag" data-topic="${id}">${esc(TOP[id].label)}</button><span class="mono" style="color:var(--text-3)">${Math.round(w/tot*100)}%</span></li>`).join('')}</ul></div>
+    ${ents.length ? `<h3>People, companies and places it mentions</h3><div class="chips">${ents.map(([en]) => `<button class="tag" data-ent="${esc(en.id)}">${esc(en.label)}</button>`).join('')}</div>` : ''}
+    ${sims.length ? `<h3>Similar episodes</h3><div class="sim">${sims.map(([x,w]) => `<button data-ep="${esc(x.episode)}"><span class="mono">${esc(num(x))}</span><span>${esc(x.guest)}: ${esc(x.title)}</span><span class="mono">${Math.round(w*100)}%</span></button>`).join('')}</div>` : ''}
+    <h3>Chapters</h3><div id="chaps"><p class="note" style="padding:8px 0">Loading chapters...</p></div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg-b').scrollTop = 0;
+  try{ const d = await (await fetch('api/episode?id='+encodeURIComponent(e.episode))).json(), ch = (d.chapters||[]).filter(c => c.ts);
+    $('#chaps').innerHTML = ch.length ? ch.map(c => `<a class="chap" href="${esc(ytAt(e.youtube, c.ts))}" target="_blank" rel="noopener"><span class="mono">${esc(c.ts)}</span><span>${esc(c.title)}</span></a>`).join('') : '<p class="note" style="padding:8px 0">This episode has no chapter list.</p>';
+  }catch(err){ const c = $('#chaps'); if (c) c.innerHTML = ''; }
+}
+
+/* map */
+let MODE = 'ep', MOFF = new Set(), GUESTS = null;
+function drawMap(){
+  if (!$('#map').dataset.done){ $('#map').dataset.done = 1;
+    $('#m-topic').innerHTML = '<option value="">All 40 topics</option>' + Object.values(TOP).sort((a,b) => a.label.localeCompare(b.label)).map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
+    $('#m-topic').onchange = e => { const t = e.target.value; MOFF = new Set(t ? Object.keys(TOP).filter(k => k !== t) : []); paintMap(); };
+    $('#m-ep').onclick = () => { MODE = 'ep'; paintMap(); }; $('#m-gu').onclick = () => { MODE = 'gu'; paintMap(); };
+    $('#m-clear').onclick = () => { LAST = new Set(); paintMap(); };
+    const tip = $('#tip'), box = $('.mapbox');
+    $('#map').addEventListener('pointermove', ev => { const c = ev.target.closest('[data-tip]'); if (!c){ tip.style.opacity = 0; return; }
+      const r = box.getBoundingClientRect(); tip.innerHTML = c.dataset.tip; tip.style.opacity = 1;
+      tip.style.left = Math.min(r.width - 310, ev.clientX - r.left + 14) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; });
+    $('#map').addEventListener('pointerleave', () => tip.style.opacity = 0);
+    $('#map').addEventListener('click', ev => { const c = ev.target.closest('[data-id]'); if (!c) return;
+      if (c.dataset.id.startsWith('g:')){ const g = GUESTS[c.dataset.id.slice(2)]; openDlg(g.name, `${g.eps.length} episode${g.eps.length>1?'s':''}`, g.eps.map(e => [e,0])); }
+      else openEpisode(EPBYID[c.dataset.id]); });
+    fetch('api/map').then(r => r.json()).then(m => { MAPXY = m; paintMap(); });
+  }
+  paintMap();
+}
+function buildGuests(){
+  if (GUESTS) return GUESTS; GUESTS = {};
+  EP.forEach(e => { if (!e.guest) return; const g = (GUESTS[e.guest] ||= {name:e.guest, eps:[], w:{}}); g.eps.push(e); (EPTOP[e.id]||[]).forEach(([t,w]) => g.w[t] = (g.w[t]||0)+w); });
+  const anchors = {}, ids = Object.keys(TOP);
+  ids.forEach((t,i) => { const a = i/ids.length*Math.PI*2 - Math.PI/2; anchors[t] = [500+Math.cos(a)*420, 320+Math.sin(a)*265]; });
+  const list = Object.values(GUESTS);
+  list.forEach(g => { let sx = 0, sy = 0, sw = 0; Object.entries(g.w).forEach(([t,w]) => { sx += anchors[t][0]*w; sy += anchors[t][1]*w; sw += w; });
+    g.x = 500 + (sx/sw-500)*.7; g.y = 320 + (sy/sw-320)*.7; g.r = 3 + 1.8*Math.sqrt(g.eps.length); });
+  for (let it = 0; it < 100; it++) for (let i = 0; i < list.length; i++) for (let j = i+1; j < list.length; j++){
+    const a = list[i], b = list[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy) || .01, m = a.r+b.r+2;
+    if (d < m){ const f = (m-d)/2/d; a.x -= dx*f; a.y -= dy*f; b.x += dx*f; b.y += dy*f; } }
+  list.forEach(g => { g.x = Math.max(20, Math.min(980, g.x)); g.y = Math.max(20, Math.min(620, g.y)); });
+  GUESTS.__anchors = anchors; return GUESTS;
+}
+function paintMap(){
+  $('#m-ep').setAttribute('aria-pressed', MODE==='ep'); $('#m-gu').setAttribute('aria-pressed', MODE==='gu'); $('#m-clear').hidden = !LAST.size;
+  const svg = $('#map'), hl = LAST.size > 0; let out = '';
+  if (MODE === 'ep'){
+    if (!MAPXY){ svg.innerHTML = ''; return; }
+    EP.forEach(e => { const xy = MAPXY[e.episode]; if (!xy) return; const tid = ((EPTOP[e.id]||[])[0]||['0'])[0];
+      const off = MOFF.has(tid), on = LAST.has(e.id), x = 40 + xy[0]*920, y = 30 + xy[1]*580;
+      out += `<circle class="n" data-id="${esc(e.episode)}" data-tip="${esc('<small>'+num(e)+' · '+e.date+'</small>'+e.guest+': '+e.title)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:4.4}" fill="${TC(tid)}" style="opacity:${off?.06:(hl&&!on?.15:.9)}"/>`;
+      if (on) out += `<circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; });
+    $('#m-note').textContent = hl ? `${LAST.size} episodes from your last search are highlighted.` : 'Each dot is an episode, coloured by its main topic. Search on the Ask page, then come back to see where the answers sit.';
+  } else {
+    const G2 = buildGuests(), anchors = G2.__anchors, list = Object.values(G2).filter(g => g.name);
+    list.forEach(g => Object.entries(g.w).sort((a,b) => b[1]-a[1]).slice(0,1).forEach(([t]) => { out += `<line x1="${g.x.toFixed(1)}" y1="${g.y.toFixed(1)}" x2="${anchors[t][0].toFixed(1)}" y2="${anchors[t][1].toFixed(1)}"/>`; }));
+    Object.entries(anchors).forEach(([t,[x,y]]) => { out += `<circle cx="${x}" cy="${y}" r="6" fill="${TC(t)}" style="opacity:${MOFF.has(t)?.1:1}"><title>${esc(TOP[t].label)}</title></circle>`; });
+    list.forEach(g => { const top = Object.entries(g.w).sort((a,b) => b[1]-a[1])[0][0], on = g.eps.some(e => LAST.has(e.id));
+      out += `<circle class="n" data-id="g:${esc(g.name)}" data-tip="${esc('<small>'+g.eps.length+' episode'+(g.eps.length>1?'s':'')+'</small>'+g.name)}" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${g.r.toFixed(1)}" fill="${TC(top)}" style="opacity:${MOFF.has(top)?.06:(hl&&!on?.15:.9)}"/>`;
+      if (on) out += `<circle class="ring" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${(g.r+5).toFixed(1)}"/>`;
+      if (g.eps.length >= 3) out += `<text class="lab" x="${g.x.toFixed(1)}" y="${(g.y+g.r+13).toFixed(1)}">${esc(g.name.split(' ').slice(-1)[0])}</text>`; });
+    $('#m-note').textContent = 'Each dot is a guest, pulled toward the topics their episodes cover. Guests between two topics are the bridges. Bigger means more episodes; hover a topic point for its name.';
+  }
+  svg.innerHTML = out;
+}
+
+/* insights */
+function drawInsights(){
+  if ($('#drift').dataset.done) return; $('#drift').dataset.done = 1;
+  drawDrift(); drawVisits();
+  $('#names').innerHTML = [...Object.values(ENT).filter(e => e.eps.length >= 3).map(e => e.label), ...new Set(EP.map(e => e.guest)), ...Object.values(TOP).map(t => t.label)].map(n => `<option value="${esc(n)}">`).join('');
+  $('#cf').onsubmit = e => { e.preventDefault(); connect(); }; connect();
+  $('#pf').onsubmit = e => { e.preventDefault(); perspectives(); };
+}
+function drawDrift(){
+  const years = [...new Set(EP.map(e => e.date.slice(0,4)))].sort(), share = {};
+  EP.forEach(e => { const y = e.date.slice(0,4); (EPTOP[e.id]||[]).forEach(([t,w]) => { (share[y] ||= {})[t] = (share[y][t]||0) + w; }); });
+  // heatmap: one row per topic, one column per year; brightness = that topic's share of the year
+  const pct = {}; years.forEach(y => { const sum = Object.values(share[y]).reduce((a,b) => a+b, 0); Object.entries(share[y]).forEach(([t,w]) => (pct[t] ||= {})[y] = w/sum); });
+  const peak = t => years.reduce((b,y) => (pct[t][y]||0) > (pct[t][b]||0) ? y : b, years[0]);
+  const rows = Object.keys(TOP).sort((a,b) => peak(a).localeCompare(peak(b)) || (pct[b][peak(b)]||0) - (pct[a][peak(a)]||0));
+  const mx = Math.max(...rows.flatMap(t => years.map(y => pct[t][y]||0)));
+  const L = 300, T = 26, rh = 19, W = 1000, cw = (W-L)/years.length, H = T + rows.length*rh + 6; let out = '';
+  years.forEach((y,j) => out += `<text x="${(L+j*cw+cw/2).toFixed(1)}" y="16" text-anchor="middle">${y}</text>`);
+  rows.forEach((t,i) => { out += `<text x="${L-12}" y="${T+i*rh+13}" text-anchor="end" style="font-family:var(--font-sans);fill:var(--text-2)">${esc(TOP[t].label)}</text>`;
+    years.forEach((y,j) => { const v = pct[t][y]||0; out += `<rect x="${(L+j*cw+2).toFixed(1)}" y="${T+i*rh+2}" width="${(cw-4).toFixed(1)}" height="${rh-4}" rx="3" data-y="${y}" data-t="${t}" style="fill:var(--accent-fg);fill-opacity:${Math.max(.04, Math.pow(v/mx, .8)).toFixed(3)}"><title>${esc(TOP[t].label)} in ${y}: ${(v*100).toFixed(1)}% of that year</title></rect>`; }); });
+  const d = $('#drift'); d.setAttribute('viewBox', `0 0 ${W} ${H}`); d.innerHTML = out;
+  $('#drift-key').innerHTML = '<span><i style="background:var(--accent-fg);opacity:.08"></i>Rarely discussed that year</span><span><i style="background:var(--accent-fg)"></i>A large share of that year</span><span>Topics sorted by the year they peaked</span>';
+  $('#drift').onclick = e => { const r = e.target.closest('rect'); if (!r) return; const y = r.dataset.y, t = r.dataset.t;
+    const eps = EP.filter(x => x.date.startsWith(y)).map(x => [x, ((EPTOP[x.id]||[]).find(p => p[0]===t)||[0,0])[1]]).filter(p => p[1] > .15).sort((a,b) => b[1]-a[1]);
+    openDlg(`${TOP[t].label} in ${y}`, `${eps.length} episodes that year spend real time on it`, eps); };
+}
+function drawVisits(){
+  const by = {}; EP.forEach(e => (by[e.guest] ||= []).push(e));
+  const rows = Object.entries(by).filter(([g,a]) => a.length >= 3 && g).sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const y0 = 2018, y1 = 2027, L = 190, W = 1000, R = 30, rh = 34, H = rows.length*rh + 40, X = d => L + (new Date(d) - new Date(y0,0,1)) / (new Date(y1,0,1) - new Date(y0,0,1)) * (W-L-R);
+  let out = '';
+  for (let y = y0; y < y1; y++) out += `<line x1="${X(y+'-01-01')}" y1="10" x2="${X(y+'-01-01')}" y2="${H-24}"/><text class="y" x="${X(y+'-07-01')}" y="${H-6}" text-anchor="middle">${y}</text>`;
+  rows.forEach(([g,a],i) => { const cy = 26 + i*rh; out += `<text x="${L-16}" y="${cy+4}" text-anchor="end">${esc(g)}</text><line x1="${L}" y1="${cy}" x2="${W-R}" y2="${cy}" style="stroke-dasharray:2 5"/>`;
+    a.forEach(e => { const t = ((EPTOP[e.id]||[])[0]||['0'])[0]; out += `<circle cx="${X(e.date).toFixed(1)}" cy="${cy}" r="8" fill="${TC(t)}" data-ep="${esc(e.episode)}"><title>${esc(num(e)+' · '+e.date+': '+e.title)} (${esc(TOP[t].label)})</title></circle>`; }); });
+  const s = $('#visits'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = out;
+}
+function findNode(name){ const n = name.trim().toLowerCase(), pool = Object.values(NODE).filter(x => x.type !== 'episode' && x.label).sort((a,b) => b.label.length - a.label.length);
+  return pool.find(x => x.label.toLowerCase() === n) || pool.find(x => x.label.toLowerCase().includes(n)) || pool.find(x => x.label.length > 3 && n.split(/\s+/).includes(x.label.toLowerCase())); }
+function connect(){
+  const a = findNode($('#ca').value), b = findNode($('#cb').value), box = $('#chain');
+  if (!a || !b){ box.innerHTML = `<p class="note" style="padding:12px 0">${!a?'The first':'The second'} name is not in the Atlas. Pick one from the suggestions.</p>`; return; }
+  const prev = {[a.id]:null}, q = [a.id];
+  while (q.length && !(b.id in prev)){ const cur = q.shift(); (ADJ[cur]||[]).forEach(nx => { if (!(nx in prev)){ prev[nx] = cur; q.push(nx); } }); }
+  if (!(b.id in prev)){ box.innerHTML = '<p class="note" style="padding:12px 0">No chain of conversations links these two.</p>'; return; }
+  const path = []; for (let c = b.id; c; c = prev[c]) path.unshift(NODE[c]);
+  const TY = {entity:'Mentioned', guest:'Guest', topic:'Topic'};
+  box.innerHTML = path.map((n,i) => { const link = i ? '<span class="link" aria-hidden="true"></span>' : '';
+    if (n.type==='episode') return link + `<button class="node" style="--i:${i}" data-ep="${esc(n.episode)}"><small>Episode ${esc(num(n))}</small><b>${esc(n.guest)}</b><br><span style="color:var(--text-3);font-size:13.5px">${esc(n.title)}</span></button>`;
+    return link + `<div class="node${i===0||i===path.length-1?' end':''}" style="--i:${i}"><small>${TY[n.type]}</small><b>${esc(n.label)}</b></div>`; }).join('');
+}
+async function perspectives(){
+  const q = $('#pq').value.trim(), box = $('#persp'); if (!q) return;
+  box.innerHTML = '<div class="skel" style="grid-column:1/-1"></div>';
+  try{ const d = await (await fetch('api/ask?q='+encodeURIComponent(q)+'&k=80')).json(), seen = new Set(), picks = [];
+    if (d.error){ box.innerHTML = unavailable(d.error); return; }
+    (d.hits||[]).filter(h => secs(h.timestamp) >= 180 && !/sponsor|brought to you|check out|following is a conversation|this is the lex fridman/i.test(h.text)).forEach(h => { const g = (EPBYID[h.episode]||{}).guest || h.guest; if (g && !seen.has(g) && picks.length < 6){ seen.add(g); picks.push([g,h]); } });
+    box.innerHTML = picks.length ? picks.map(([g,h],i) => { const ep = EPBYID[h.episode]||{episode:h.episode};
+      return `<div class="card" style="--i:${i}"><div class="who">${esc(g)}<small>${esc(num(ep))} · ${esc(ep.date||'')} · at ${esc(h.timestamp)}</small></div><q>${esc(h.text.length>360?h.text.slice(0,360)+'...':h.text)}</q>
+        <div class="foot"><a class="btn" href="${esc(h.link)}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a><span class="rel">match <i><b style="width:${Math.max(6,Math.min(100,Math.round((h.score-.25)/.5*100)))}%"></b></i>${h.score.toFixed(2)}</span></div></div>`; }).join('')
+      : '<p class="note">No guest addresses this closely enough. Try describing the idea instead of a keyword.</p>';
+  }catch(err){ box.innerHTML = '<p class="note">The search did not run. Check that the local server is still running.</p>'; }
+}
+
+/* command palette */
+let PAL = null, PSEL = 0, PRES = [];
+function palIndex(){
+  if (PAL) return PAL; PAL = [];
+  TABS.forEach(k => PAL.push({ty:'Go to', label:k[0].toUpperCase()+k.slice(1), key:k, run:() => show(k)}));
+  Object.values(TOP).forEach(t => PAL.push({ty:'Topic', label:t.label, key:t.label.toLowerCase(), run:() => openTopic(t.id)}));
+  Object.values(ENT).forEach(t => PAL.push({ty:'Mentioned', label:t.label, key:t.label.toLowerCase(), run:() => openEntity(t)}));
+  buildGuests(); Object.values(GUESTS).filter(g => g.name).forEach(g => PAL.push({ty:'Guest', label:g.name, key:g.name.toLowerCase(), run:() => openDlg(g.name, `${g.eps.length} episode${g.eps.length>1?'s':''}`, g.eps.map(e => [e,0]))}));
+  EP.forEach(e => PAL.push({ty:num(e), label:e.guest+': '+e.title, key:(e.episode+' '+e.title+' '+e.guest).toLowerCase(), run:() => openEpisode(e)}));
+  return PAL;
+}
+function palRun(){ const q = $('#pal-q').value.toLowerCase().trim().split(/\s+/).filter(Boolean), all = palIndex();
+  PRES = (q.length ? all.filter(x => q.every(w => x.key.includes(w))).sort((a,b) => (b.key.startsWith(q[0])) - (a.key.startsWith(q[0])) || a.label.length - b.label.length) : all.slice(0,8)).slice(0,12); PSEL = 0; palPaint(); }
+function palPaint(){ $('#pal-l').innerHTML = PRES.map((x,i) => `<li role="option" data-i="${i}" aria-selected="${i===PSEL}"><span class="ty">${esc(x.ty)}</span><span>${esc(x.label)}</span></li>`).join('') || '<li style="cursor:default">No matches</li>'; }
+function palOpen(){ palIndex(); $('#pal').showModal(); $('#pal-q').value = ''; palRun(); $('#pal-q').focus(); }
+function palGo(i){ const x = PRES[i]; if (!x) return; $('#pal').close(); x.run(); }
+$('#palbtn').onclick = palOpen; $('#pal-q').oninput = palRun;
+$('#pal-q').onkeydown = e => { if (e.key==='ArrowDown'){ e.preventDefault(); PSEL = Math.min(PRES.length-1, PSEL+1); palPaint(); } else if (e.key==='ArrowUp'){ e.preventDefault(); PSEL = Math.max(0, PSEL-1); palPaint(); } else if (e.key==='Enter'){ e.preventDefault(); palGo(PSEL); } };
+$('#pal-l').onclick = e => { const li = e.target.closest('[data-i]'); if (li) palGo(+li.dataset.i); };
+$('#pal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+document.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); palOpen(); return; }
+  if (e.key==='/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); show('ask'); $('#q').focus(); } });
+boot();
+</script>
+</body>
+</html>

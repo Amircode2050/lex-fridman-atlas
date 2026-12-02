@@ -10,10 +10,14 @@
 !README.md
 !SECURITY.md
 !CHANGELOG.md
-!docs/*.md
+!GUIDE.md
 
 index.npy
 index_meta.json
+# a corpus built next to the scripts; the shipped snapshot lives in data/
+/graph.json
+/map.json
+/chapters.json
 .ep_topics.json
 .ner_cache.json
 .scraped.json

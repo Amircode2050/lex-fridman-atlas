@@ -92,15 +92,44 @@ def test_server_rejects_foreign_hosts_and_origins():
 
 def test_windows_app_explains_missing_ask():
     import importlib
-    assert "Library tab" in lex_atlas.NO_ASK and not lex_atlas.VIEWER
+    assert "update.py" in lex_atlas.NO_ASK and not lex_atlas.VIEWER
+    assert lex_atlas.do_ask("anything") == {"error": lex_atlas.NO_ASK}   # empty corpus: explain, don't crash
     sys.frozen = True                     # what PyInstaller sets inside the .exe
     try:
         v = importlib.reload(lex_atlas)
-        assert v.VIEWER and "full version" in v.NO_ASK
-        assert v.do_update().startswith("error"), "the .exe must not try to rebuild"
+        assert v.VIEWER and "full version" in v.NO_ASK and v.FULL_URL in v.NO_ASK
     finally:
         del sys.frozen
         importlib.reload(lex_atlas)
+
+
+def test_static_files_never_leave_the_static_folder():
+    assert lex_atlas.static_path("index.html")
+    assert lex_atlas.static_path("../lex_atlas.py") is None
+    assert lex_atlas.static_path("..\\lex_atlas.py") is None
+    assert lex_atlas.static_path("fonts/../../corpus.py") is None
+
+
+def test_page_loads_nothing_from_the_internet():
+    html = open(os.path.join(ROOT, "static", "index.html"), encoding="utf-8").read()
+    assert not re.findall(r"<(?:script|link|img)[^>]+(?:src|href)=\"(?:https?:)?//", html), "offline: no CDN"
+
+
+def test_passage_text_loses_speaker_labels_and_timestamps():
+    assert lex_atlas.clean("Lex Fridman (00:01:02) Is it? Max Tegmark (00:01:05) It is.") == "Is it? It is."
+
+
+def test_playground_ships_no_transcript_text():
+    docs = os.path.join(ROOT, "docs")
+    for dp, _, fs in os.walk(docs):
+        for f in fs:
+            assert not f.endswith((".md", ".npy")) and f != "index_meta.json", f
+    ch = json.load(open(os.path.join(docs, "data", "chapters.json"), encoding="utf-8"))
+    rows = [c for cs in ch.values() for c in cs]
+    assert rows and all(set(c) == {"title", "ts"} and len(c["title"]) < 200 for c in rows), "headings only"
+    for n in ("graph.json", "map.json", "chapters.json"):
+        assert open(os.path.join(docs, "data", n), "rb").read() == open(os.path.join(ROOT, "data", n), "rb").read(), \
+            f"docs/data/{n} and data/{n} must match: run build_site.py"
 
 
 if __name__ == "__main__":
