@@ -90,6 +90,18 @@ def test_server_rejects_foreign_hosts_and_origins():
     assert not ok({"Host": f"localhost:{lex_atlas.PORT}", "Origin": "https://evil.com"})  # CSRF
 
 
+def test_second_copy_cannot_share_the_port():
+    first = lex_atlas.Server(("127.0.0.1", 0), lex_atlas.Handler)
+    try:
+        lex_atlas.Server(("127.0.0.1", first.server_address[1]), lex_atlas.Handler).server_close()
+    except OSError:
+        pass
+    else:
+        raise AssertionError("a second server bound a port already in use")
+    finally:
+        first.server_close()
+
+
 def test_windows_app_explains_missing_ask():
     import importlib
     assert "update.py" in lex_atlas.NO_ASK and not lex_atlas.VIEWER

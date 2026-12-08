@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Starting a second copy on Windows no longer shares port 8765 with the one
+  already running. It now says the Atlas may already be open and points to the
+  address, instead of splitting requests between the two.
+- The social preview image shows the v2 design and the current numbers, to
+  match the README banner.
+
+### Removed
+- `assets/make_banner.py`, which still drew the v1 design and would have
+  overwritten the v2 banner.
+
 ## [2.0.1] - 2026-12-03
 
 ### Changed

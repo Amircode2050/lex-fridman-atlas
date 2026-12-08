@@ -241,13 +241,22 @@ mimetypes.add_type("font/woff2", ".woff2")
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    # On Windows SO_REUSEADDR lets a second copy bind a port that is already
+    # serving, and the two then split requests; elsewhere it only allows a
+    # quick restart after a stop.
+    allow_reuse_address = os.name != "nt"
 
 
 def main():
     if not graph()["nodes"]:
         print("  No graph.json found - run: python build_graph.py")
     url = f"http://localhost:{PORT}"
+    try:
+        server = Server(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"\n  Port {PORT} is already in use: the Atlas may already be running at {url}")
+        print("  Close the other copy, or open that address in your browser.\n")
+        return
     print(f"\n  Lex Fridman Podcast Atlas  ->  {url}")
     print("  Ctrl-C to stop\n")
     try:
@@ -255,7 +264,7 @@ def main():
     except Exception:
         pass
     try:
-        Server(("127.0.0.1", PORT), Handler).serve_forever()
+        server.serve_forever()
     except KeyboardInterrupt:
         print("stopped")
 
