@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 os.environ["LEX_CORPUS"] = tempfile.mkdtemp()  # an empty corpus: only shipped files count
 
 import numpy as np
-import build_graph, enrich_frontmatter, lex_atlas, scrape_lex
+import build_graph, build_site, enrich_frontmatter, lex_atlas, scrape_lex
 
 
 def test_title_parser_handles_both_page_shapes():
@@ -125,6 +125,26 @@ def test_static_files_never_leave_the_static_folder():
 def test_page_loads_nothing_from_the_internet():
     html = open(os.path.join(ROOT, "static", "index.html"), encoding="utf-8").read()
     assert not re.findall(r"<(?:script|link|img)[^>]+(?:src|href)=\"(?:https?:)?//", html), "offline: no CDN"
+
+
+def test_page_never_turns_data_into_markup_or_unsafe_links():
+    html = open(os.path.join(ROOT, "static", "index.html"), encoding="utf-8").read()
+    # A decoded data attribute is raw text again, so it must never reach innerHTML.
+    assert not re.findall(r"innerHTML\s*\+?=[^;]*\.dataset\.", html)
+    # Every link built from data goes through the http(s) check.
+    assert "const ytAt = (url, ts) => (url = safeUrl(url)) &&" in html
+    links = re.findall(r'href="\$\{(.*?)\}"', html)
+    assert links and all(x.startswith(("esc(safeUrl(", "esc(ytAt(")) for x in links), links
+
+
+def test_only_the_hosted_page_counts_visits_and_it_has_a_policy():
+    local = open(os.path.join(ROOT, "static", "index.html"), encoding="utf-8").read()
+    page = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+    assert page == build_site.hosted(local), "docs/ is out of date: run build_site.py"
+    assert "Content-Security-Policy" not in local and "cloud.umami.is" not in local
+    policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page)
+    assert policy and policy.start() < page.index("<script"), "the policy must come before any script"
+    assert "'unsafe-inline'" not in re.search(r"script-src[^;]+", policy[1])[0]
 
 
 def test_passage_text_loses_speaker_labels_and_timestamps():
