@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<script src="playground.js"></script>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xbDXBFa6HV75kpCiRqqyZw+c9uviT1U5FN5SXsyJJQM=' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is; object-src 'none'; base-uri 'none'; form-action 'self'">
+<script src="playground.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lex Fridman Podcast Atlas</title>
 <meta name="description" content="Ask the Lex Fridman Podcast anything: a private, offline search engine and knowledge graph that runs on your own machine.">
@@ -382,7 +383,9 @@ let G = null, EP = [], EPBYID = {}, TOP = {}, EPTOP = {}, ENT = {}, SIM = {}, EP
 const TC = id => `oklch(0.76 0.12 ${((+id)*37+190)%360})`;
 const num = e => /^\d+$/.test(e.episode) ? '#'+(+e.episode) : e.episode;
 const secs = t => (t||'0:0:0').split(':').reduce((a,x) => a*60 + (+x||0), 0);
-const ytAt = (url, ts) => url + (url.includes('?') ? '&' : '?') + 't=' + secs(ts) + 's';
+// Links come from the graph data, so only http(s) may reach an href.
+const safeUrl = u => /^https?:\/\//i.test(u = String(u ?? '')) ? u : '';
+const ytAt = (url, ts) => (url = safeUrl(url)) && url + (url.includes('?') ? '&' : '?') + 't=' + secs(ts) + 's';
 const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 
 try{ const t = localStorage.getItem('lex-atlas-theme'); if (t) document.documentElement.dataset.theme = t; }catch(e){}
@@ -401,7 +404,7 @@ document.querySelector('.brand').onclick = e => { e.preventDefault(); show('ask'
 
 async function boot(){
   $('#pgnote').hidden = !window.PLAYGROUND;
-  if (window.PLAYGROUND) $('#runs').textContent = 'Playground edition. The full app runs on your own machine.';
+  if (window.PLAYGROUND) $('#runs').textContent = 'Playground edition: visits to this page are counted with Cloudflare Web Analytics and Umami. The full app runs on your own machine and counts nothing.';
   $('#hints').innerHTML = HINTS.map(h => `<button class="chip" type="button">${esc(h)}</button>`).join('');
   $('#hints').onclick = e => { const c = e.target.closest('.chip'); if (c){ $('#q').value = c.textContent; ask(); } };
   G = await (await fetch('api/graph')).json();
@@ -444,7 +447,7 @@ function ENTFIX(){
 $('#ask-form').onsubmit = e => { e.preventDefault(); ask(); };
 /* the server explains why search is off (Windows app, or no index built yet); links in the message become real links */
 const unavailable = msg => `<div class="note" style="grid-column:1/-1"><h3>Search is not available here.</h3><p>${esc(msg).replace(/(https:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">installation steps</a>')}</p></div>`;
-const cite = x => `<a class="src" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(num(EPBYID[x.episode]||{episode:x.episode}))} at ${esc(x.timestamp)} <span aria-hidden="true">↗</span></a>`;
+const cite = x => `<a class="src" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(num(EPBYID[x.episode]||{episode:x.episode}))} at ${esc(x.timestamp)} <span aria-hidden="true">↗</span></a>`;
 async function ask(){
   const q = $('#q').value.trim(); if (!q) return;
   const box = $('#results'); box.innerHTML = '<div class="skel"></div>'.repeat(3);
@@ -469,7 +472,7 @@ async function ask(){
           ${hs.map(h => { const pct = Math.max(6, Math.min(100, Math.round((h.score-0.25)/0.5*100)));
             return `<div class="psg"><div class="when">${esc(h.timestamp)}<small>in the episode</small></div>
               <div><blockquote>${esc(h.text)}</blockquote><div class="foot">
-                <a class="btn" href="${esc(h.link)}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a>
+                <a class="btn" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a>
                 <span class="rel" title="Similarity to your question">match <i><b style="width:${pct}%"></b></i>${h.score.toFixed(2)}</span></div></div></div>`; }).join('')}
         </article>`; }).join('');
   }catch(err){ box.innerHTML = `<div class="note"><h3>The search did not run.</h3><p>The local server did not answer. Check that it is still running, then try again.</p></div>`; }
@@ -490,7 +493,7 @@ function drawTopics(){
       <div class="kw">${t.keywords.slice(0,4).map(esc).join(' · ')}</div>
       <div class="cnt"><i><b style="width:${Math.round(n/max*100)}%"></b></i>${n} episodes</div></button>`; }).join('');
 }
-function epRow(e, extra=''){ return `<a class="row" href="${esc(e.youtube)}" data-ep="${esc(e.episode)}">
+function epRow(e, extra=''){ return `<a class="row" href="${esc(safeUrl(e.youtube))}" data-ep="${esc(e.episode)}">
   <span class="n">${esc(num(e))}</span><span class="d">${esc(e.date)}</span>
   <span class="t">${esc(e.title)}<small>${esc(e.guest)}</small></span><span class="k">${extra}</span></a>`; }
 function openDlg(title, sub, eps, years){
@@ -580,7 +583,7 @@ async function openEpisode(e){
   const tot = tops.reduce((a,[,w]) => a+w, 0) || 1; let off = 0;
   const arcs = tops.map(([id,w]) => { const f = w/tot, c = `<circle r="38" cx="50" cy="50" fill="none" stroke="${TC(id)}" stroke-width="16" stroke-dasharray="${(f*238.76).toFixed(1)} 238.76" stroke-dashoffset="${(-off*238.76).toFixed(1)}" transform="rotate(-90 50 50)"/>`; off += f; return c; }).join('');
   $('#dlg-b').innerHTML = `<div class="dpad">
-    <p style="margin-bottom:14px"><a class="btn accent" href="${esc(e.youtube)}" target="_blank" rel="noopener">Watch the episode ${ARROW}</a></p>
+    <p style="margin-bottom:14px"><a class="btn accent" href="${esc(safeUrl(e.youtube))}" target="_blank" rel="noopener">Watch the episode ${ARROW}</a></p>
     <h3>What it covers</h3><div class="mix"><svg width="110" height="110" viewBox="0 0 100 100" role="img" aria-label="Topic mix">${arcs}</svg>
       <ul>${tops.map(([id,w]) => `<li><i style="background:${TC(id)}"></i><button class="tag" data-topic="${id}">${esc(TOP[id].label)}</button><span class="mono" style="color:var(--text-3)">${Math.round(w/tot*100)}%</span></li>`).join('')}</ul></div>
     ${ents.length ? `<h3>People, companies and places it mentions</h3><div class="chips">${ents.map(([en]) => `<button class="tag" data-ent="${esc(en.id)}">${esc(en.label)}</button>`).join('')}</div>` : ''}
@@ -601,8 +604,8 @@ function drawMap(){
     $('#m-ep').onclick = () => { MODE = 'ep'; paintMap(); }; $('#m-gu').onclick = () => { MODE = 'gu'; paintMap(); };
     $('#m-clear').onclick = () => { LAST = new Set(); paintMap(); };
     const tip = $('#tip'), box = $('.mapbox');
-    $('#map').addEventListener('pointermove', ev => { const c = ev.target.closest('[data-tip]'); if (!c){ tip.style.opacity = 0; return; }
-      const r = box.getBoundingClientRect(); tip.innerHTML = c.dataset.tip; tip.style.opacity = 1;
+    $('#map').addEventListener('pointermove', ev => { const c = ev.target.closest('[data-tip-body]'); if (!c){ tip.style.opacity = 0; return; }
+      const r = box.getBoundingClientRect(); const h = document.createElement('small'); h.textContent = c.dataset.tipHead; tip.replaceChildren(h, document.createTextNode(c.dataset.tipBody)); tip.style.opacity = 1;
       tip.style.left = Math.min(r.width - 310, ev.clientX - r.left + 14) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; });
     $('#map').addEventListener('pointerleave', () => tip.style.opacity = 0);
     $('#map').addEventListener('click', ev => { const c = ev.target.closest('[data-id]'); if (!c) return;
@@ -633,7 +636,7 @@ function paintMap(){
     if (!MAPXY){ svg.innerHTML = ''; return; }
     EP.forEach(e => { const xy = MAPXY[e.episode]; if (!xy) return; const tid = ((EPTOP[e.id]||[])[0]||['0'])[0];
       const off = MOFF.has(tid), on = LAST.has(e.id), x = 40 + xy[0]*920, y = 30 + xy[1]*580;
-      out += `<circle class="n" data-id="${esc(e.episode)}" data-tip="${esc('<small>'+num(e)+' · '+e.date+'</small>'+e.guest+': '+e.title)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:4.4}" fill="${TC(tid)}" style="opacity:${off?.06:(hl&&!on?.15:.9)}"/>`;
+      out += `<circle class="n" data-id="${esc(e.episode)}" data-tip-head="${esc(num(e)+' · '+e.date)}" data-tip-body="${esc(e.guest+': '+e.title)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:4.4}" fill="${TC(tid)}" style="opacity:${off?.06:(hl&&!on?.15:.9)}"/>`;
       if (on) out += `<circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; });
     $('#m-note').textContent = hl ? `${LAST.size} episodes from your last search are highlighted.` : 'Each dot is a conversation, coloured by its main topic. Search on the Ask page, then come back to see where the answers sit.';
   } else {
@@ -641,7 +644,7 @@ function paintMap(){
     list.forEach(g => Object.entries(g.w).sort((a,b) => b[1]-a[1]).slice(0,1).forEach(([t]) => { out += `<line x1="${g.x.toFixed(1)}" y1="${g.y.toFixed(1)}" x2="${anchors[t][0].toFixed(1)}" y2="${anchors[t][1].toFixed(1)}"/>`; }));
     Object.entries(anchors).forEach(([t,[x,y]]) => { out += `<circle cx="${x}" cy="${y}" r="6" fill="${TC(t)}" style="opacity:${MOFF.has(t)?.1:1}"><title>${esc(TOP[t].label)}</title></circle>`; });
     list.forEach(g => { const top = Object.entries(g.w).sort((a,b) => b[1]-a[1])[0][0], on = g.eps.some(e => LAST.has(e.id));
-      out += `<circle class="n" data-id="g:${esc(g.name)}" data-tip="${esc('<small>'+g.eps.length+' episode'+(g.eps.length>1?'s':'')+'</small>'+g.name)}" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${g.r.toFixed(1)}" fill="${TC(top)}" style="opacity:${MOFF.has(top)?.06:(hl&&!on?.15:.9)}"/>`;
+      out += `<circle class="n" data-id="g:${esc(g.name)}" data-tip-head="${esc(g.eps.length+' episode'+(g.eps.length>1?'s':''))}" data-tip-body="${esc(g.name)}" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${g.r.toFixed(1)}" fill="${TC(top)}" style="opacity:${MOFF.has(top)?.06:(hl&&!on?.15:.9)}"/>`;
       if (on) out += `<circle class="ring" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${(g.r+5).toFixed(1)}"/>`;
       if (g.eps.length >= 3) out += `<text class="lab" x="${g.x.toFixed(1)}" y="${(g.y+g.r+13).toFixed(1)}">${esc(g.name.split(' ').slice(-1)[0])}</text>`; });
     $('#m-note').textContent = 'Each dot is a guest, pulled toward the topics their episodes cover. Guests between two topics are the bridges. Bigger means more episodes; hover a topic point for its name.';
@@ -707,7 +710,7 @@ async function perspectives(){
     (d.hits||[]).filter(h => secs(h.timestamp) >= 180 && !/sponsor|brought to you|check out|following is a conversation|this is the lex fridman/i.test(h.text)).forEach(h => { const g = (EPBYID[h.episode]||{}).guest || h.guest; if (g && !seen.has(g) && picks.length < 6){ seen.add(g); picks.push([g,h]); } });
     box.innerHTML = picks.length ? picks.map(([g,h],i) => { const ep = EPBYID[h.episode]||{episode:h.episode};
       return `<div class="card" style="--i:${i}"><div class="who">${esc(g)}<small>${esc(num(ep))} · ${esc(ep.date||'')} · at ${esc(h.timestamp)}</small></div><q>${esc(h.text.length>360?h.text.slice(0,360)+'...':h.text)}</q>
-        <div class="foot"><a class="btn" href="${esc(h.link)}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a><span class="rel">match <i><b style="width:${Math.max(6,Math.min(100,Math.round((h.score-.25)/.5*100)))}%"></b></i>${h.score.toFixed(2)}</span></div></div>`; }).join('')
+        <div class="foot"><a class="btn" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">Watch at ${esc(h.timestamp)} ${ARROW}</a><span class="rel">match <i><b style="width:${Math.max(6,Math.min(100,Math.round((h.score-.25)/.5*100)))}%"></b></i>${h.score.toFixed(2)}</span></div></div>`; }).join('')
       : '<p class="note">No guest addresses this closely enough. Try describing the idea instead of a keyword.</p>';
   }catch(err){ box.innerHTML = '<p class="note">The search did not run. Check that the local server is still running.</p>'; }
 }
