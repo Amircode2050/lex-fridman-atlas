@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-23
+
+### Security
+- Titles and guest names on the Map are shown as plain text, so markup in the
+  graph data can no longer run when you point at a dot.
+- Links built from the graph data open only `http` and `https` addresses.
+- fastembed 0.10.0 and Pillow 13 replace versions with known vulnerabilities.
+  Search results are the same and existing indexes keep working.
+- The hosted playground has a Content Security Policy, and says that visits to
+  it are counted. The app on your machine still counts nothing.
+
+### Fixed
+- `SECURITY.md` lists 2.x as supported and describes the one-time download of
+  the embedding model.
+
 ## [2.0.2] - 2026-12-08
 
 ### Fixed
