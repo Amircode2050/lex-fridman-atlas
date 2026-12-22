@@ -4,6 +4,7 @@
 
 # Interface + search (needed to run the app)
 fastembed==0.10.0              # local ONNX embeddings, no PyTorch (allows Pillow 13)
+pillow>=13                     # used by fastembed only; older releases have known vulnerabilities
 numpy==2.5.3
 
 # Graph building
